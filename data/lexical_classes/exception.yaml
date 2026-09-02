@@ -1,0 +1,30 @@
+name: exception
+description: Scope, exclusivity and exception markers — words that carve a hole in a rule.
+notes: |
+  "Delete the file unless it is locked" and "delete the file" are different instructions.
+  So are "only when X" and "when X". These words are cheap to delete and expensive to be
+  wrong about, which is exactly the profile Stopless is looking for.
+
+  Negation proper lives in negation.yaml. This class is the *scope* side: what a rule
+  applies to, and what it carves out.
+words:
+  - unless
+  - except
+  - excepting
+  - excluding
+  - apart from
+  - other than
+  - aside from
+  - save for
+  - but for
+  - only
+  - solely
+  - exclusively
+  - purely
+  - merely
+  - alone
+  - provided that
+  - as long as
+  - so long as
+  - in which case
+  - otherwise

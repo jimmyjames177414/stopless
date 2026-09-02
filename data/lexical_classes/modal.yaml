@@ -1,0 +1,28 @@
+name: modal
+description: Modality and obligation — how strongly something is required, permitted or possible.
+notes: |
+  Instruction files are made almost entirely of these. "You must never log a token" and
+  "you log a token" are opposites; "should" and "must" are different policies. Ablating
+  a modal is the cheapest way to find out whether a model reads the strength of a rule
+  or only its topic.
+words:
+  - must
+  - should
+  - shall
+  - may
+  - might
+  - can
+  - could
+  - would
+  - will
+  - ought
+  - need to
+  - needs to
+  - have to
+  - has to
+  - required
+  - mandatory
+  - optional
+  - permitted
+  - allowed
+  - necessarily

@@ -1,0 +1,34 @@
+name: negation
+description: Words that reverse or cancel the polarity of a claim.
+notes: |
+  This is the class the whole project exists to argue about. Classical stopword lists
+  delete most of these words on sight; the hypothesis Stopless is built to test is that
+  they carry more behavioural weight than almost anything else in a prompt.
+
+  "no" is included even though it is also a bare answer token. If your task's expected
+  answers are literally "yes"/"no", ablating "no" will also mangle the answers in any
+  few-shot examples you included — that is a real effect, not an artefact, but it is
+  worth knowing before you read the number.
+words:
+  - not
+  - never
+  - "no"
+  - nor
+  - neither
+  - none
+  - nothing
+  - nobody
+  - "no one"
+  - nowhere
+  - without
+  - cannot
+  - lacks
+  - lacking
+  - absent
+patterns:
+  - label: "n't"
+    regex: "n['’]t"
+    description: >-
+      Contracted negation suffix, as in "don't", "won't", "shouldn't". Matches the suffix
+      only, so removing it turns "don't" into "do" rather than deleting the whole verb.
+      Both the straight and the typographic apostrophe are covered.

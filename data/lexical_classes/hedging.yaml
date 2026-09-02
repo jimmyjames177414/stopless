@@ -1,0 +1,41 @@
+name: hedging
+description: Epistemic softeners — words that weaken a claim's confidence or coverage.
+notes: |
+  Hedges are the classic "surely this is filler" candidates. They may well be: that is
+  the point of measuring rather than assuming. Note that some of these ("usually",
+  "typically") are frequency claims rather than confidence claims, and a task whose
+  answer depends on frequency will notice.
+words:
+  - maybe
+  - perhaps
+  - possibly
+  - probably
+  - likely
+  - unlikely
+  - arguably
+  - seemingly
+  - apparently
+  - presumably
+  - roughly
+  - approximately
+  - somewhat
+  - fairly
+  - rather
+  - relatively
+  - generally
+  - typically
+  - usually
+  - normally
+  - often
+  - sometimes
+  - occasionally
+  - in general
+  - more or less
+  - sort of
+  - kind of
+  - I think
+  - I believe
+  - I would say
+  - it seems
+  - it appears
+  - as far as I know

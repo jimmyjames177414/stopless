@@ -1,0 +1,15 @@
+name: article
+description: English definite and indefinite articles.
+notes: |
+  The cheapest possible ablation and the most likely to be genuinely free: three words,
+  no propositional content, present in every prompt. Included as the class most likely
+  to land in `safe-to-remove`, which makes it a useful sanity check — if your run
+  reports that deleting "the" costs you 20 points, suspect your scorer before you
+  believe the finding.
+
+  Note that removing articles shortens the prompt noticeably, so this class is also the
+  clearest illustration of the length confound described in the README.
+words:
+  - the
+  - a
+  - an

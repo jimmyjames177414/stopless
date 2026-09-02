@@ -1,0 +1,39 @@
+name: temporal
+description: Ordering and time-reference words that fix when something happens.
+notes: |
+  "Validate the input before you write it" and "validate the input, write it" are not
+  the same instruction, and neither are "already deployed" and "deployed". Ordering
+  words look like scaffolding and behave like constraints — which is the same trap as
+  the exception class, in a different grammatical costume.
+words:
+  - before
+  - after
+  - during
+  - while
+  - until
+  - till
+  - since
+  - then
+  - when
+  - whenever
+  - once
+  - previously
+  - subsequently
+  - afterwards
+  - beforehand
+  - first
+  - second
+  - next
+  - last
+  - finally
+  - already
+  - yet
+  - still
+  - now
+  - soon
+  - later
+  - eventually
+  - immediately
+  - initially
+  - meanwhile
+  - simultaneously

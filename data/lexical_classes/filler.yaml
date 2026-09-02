@@ -1,0 +1,35 @@
+name: filler
+description: Discourse particles and intensifiers that carry little propositional content.
+notes: |
+  The words everyone assumes are free. Some of them are. "just" and "only" are not the
+  same word — "just" is here, "only" is in exception.yaml — because "just check the
+  logs" and "only check the logs" mean different things, and conflating them would hide
+  the effect Stopless is trying to surface.
+words:
+  - actually
+  - basically
+  - really
+  - very
+  - quite
+  - simply
+  - just
+  - literally
+  - essentially
+  - fundamentally
+  - obviously
+  - clearly
+  - certainly
+  - definitely
+  - absolutely
+  - of course
+  - you know
+  - I mean
+  - in fact
+  - to be honest
+  - honestly
+  - frankly
+  - at the end of the day
+  - needless to say
+  - as such
+  - anyway
+  - well then

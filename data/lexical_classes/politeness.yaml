@@ -1,0 +1,24 @@
+name: politeness
+description: Social lubricant — courtesy formulas addressed to the model.
+notes: |
+  Politeness towards a model is the most-mocked and least-measured habit in prompt
+  engineering. Whether "please" earns its tokens is an empirical question about your
+  model and your task, and this class exists so you can answer it instead of arguing
+  about it.
+words:
+  - please
+  - kindly
+  - thank you
+  - thanks
+  - sorry
+  - excuse me
+  - if you could
+  - if you would
+  - if you don't mind
+  - would you mind
+  - I would appreciate it if
+  - I'd appreciate it if
+  - feel free to
+  - do me a favour
+  - do me a favor
+  - much appreciated
