@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/stopless/schemas/outcome.schema.json",
+  "title": "Outcome",
+  "description": "CXS v0.1. The scored result of a trial. Separated from Trial so a run can be re-scored without re-calling the model, which is what makes cached results reusable across scorers.",
+  "type": "object",
+  "required": ["trial_id", "scorer", "score", "passed"],
+  "properties": {
+    "trial_id": { "type": "string" },
+    "scorer": {
+      "type": "string",
+      "description": "Versioned, e.g. exact_match:v1, so re-scoring with a changed scorer is visible rather than silent."
+    },
+    "score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "passed": { "type": "boolean" },
+    "detail": { "type": "object", "additionalProperties": true }
+  },
+  "additionalProperties": false
+}

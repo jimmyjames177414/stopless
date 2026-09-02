@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/stopless/schemas/failure_predicate.schema.json",
+  "title": "FailurePredicate",
+  "description": "CXS v0.1. A machine-checkable definition of 'this is the bug'. Vendored for interoperability: Stopless v0.1 does not emit one, but a CXS reader handed a Stopless results directory alongside another tool's output should be reading the same spec. trials + threshold make the predicate explicitly probabilistic; a deterministic predicate sets trials 1, threshold 1.0.",
+  "type": "object",
+  "required": ["id", "type", "spec", "expect"],
+  "properties": {
+    "id": { "type": "string" },
+    "type": {
+      "type": "string",
+      "enum": ["regex", "json_path", "exact", "contains", "not_contains", "script", "exit_code"]
+    },
+    "spec": { "type": "object", "additionalProperties": true },
+    "expect": { "type": "boolean" },
+    "trials": { "type": "integer", "minimum": 1 },
+    "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+    "description": { "type": "string" }
+  },
+  "additionalProperties": false
+}

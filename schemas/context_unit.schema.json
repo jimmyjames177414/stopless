@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/stopless/schemas/context_unit.schema.json",
+  "title": "ContextUnit",
+  "description": "CXS v0.1. An addressable, removable piece of the context.",
+  "type": "object",
+  "required": ["id", "kind", "text", "removable"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable dotted path, e.g. doc.3.para.2, so a reducer can address a nested unit."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "system",
+        "instruction",
+        "message",
+        "document",
+        "tool_schema",
+        "tool_result",
+        "memory",
+        "paragraph",
+        "sentence",
+        "phrase",
+        "token"
+      ]
+    },
+    "text": { "type": "string" },
+    "parent": { "type": ["string", "null"] },
+    "removable": {
+      "type": "boolean",
+      "description": "false marks units that must never be deleted, e.g. the user's actual question."
+    },
+    "token_estimate": { "type": ["integer", "null"], "minimum": 0 }
+  },
+  "additionalProperties": false
+}
