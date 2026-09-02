@@ -8,6 +8,10 @@ dist/
 .venv/
 venv/
 
+# Not committed: this is a library supporting Python 3.10-3.13 on three OSes, so pinning
+# a resolution helps nobody and CI is more useful resolving fresh against upstream.
+uv.lock
+
 # Tooling caches
 .pytest_cache/
 .mypy_cache/

@@ -535,7 +535,7 @@ def render_power(
         "",
         f"  items                 {n_items}",
         f"  repeats per arm       {repeats}",
-        f"  assumed accuracy      {baseline * 100:.0f}%",
+        f"  assumed accuracy      {baseline:.1%}",
         f"  assumed pairing rho   {rho:g}",
         f"  alpha / power         {alpha:g} / {power:g}",
         "",
@@ -546,7 +546,7 @@ def render_power(
         paint.dim("  effect costs four times the run."),
         "",
         paint.dim(
-            f"  items needed for a given effect (repeats={repeats}, accuracy={baseline:.2f}):"
+            f"  items needed for a given effect (repeats={repeats}, accuracy={baseline:.1%}):"
         ),
     ]
     for target_pp in (1.0, 2.0, 5.0, 10.0):
