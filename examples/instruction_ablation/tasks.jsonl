@@ -1,0 +1,40 @@
+{"id": "task.0000", "prompt": "Context: A grelbin is a bird.\nQuestion: Is a grelbin a bird?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0001", "prompt": "Context: A quillow is a tool.\nQuestion: Is a quillow a vehicle?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0002", "prompt": "Context: A drimble is a mineral.\nQuestion: Is a drimble a mineral?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0003", "prompt": "Context: A vantok is a plant.\nQuestion: Is a vantok a instrument?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0004", "prompt": "Context: A morrel is a vehicle.\nQuestion: Is a morrel a vehicle?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0005", "prompt": "Context: A sculp is a fabric.\nQuestion: Is a sculp a bird?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0006", "prompt": "Context: A tarnid is a instrument.\nQuestion: Is a tarnid a instrument?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0007", "prompt": "Context: A orvex is a container.\nQuestion: Is a orvex a mineral?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0008", "prompt": "Context: A plindle is a bird.\nQuestion: Is a plindle a bird?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0009", "prompt": "Context: A ferrow is a tool.\nQuestion: Is a ferrow a vehicle?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0010", "prompt": "Context: A grelbin is a mineral.\nQuestion: Is a grelbin a mineral?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0011", "prompt": "Context: A quillow is a plant.\nQuestion: Is a quillow a instrument?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0012", "prompt": "Context: A drimble is a vehicle.\nQuestion: Is a drimble a vehicle?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0013", "prompt": "Context: A vantok is a fabric.\nQuestion: Is a vantok a bird?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0014", "prompt": "Context: A morrel is a instrument.\nQuestion: Is a morrel a instrument?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0015", "prompt": "Context: A sculp is a container.\nQuestion: Is a sculp a mineral?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0016", "prompt": "Context: A tarnid is a bird.\nQuestion: Is a tarnid a bird?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0017", "prompt": "Context: A orvex is a tool.\nQuestion: Is a orvex a vehicle?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0018", "prompt": "Context: A plindle is a mineral.\nQuestion: Is a plindle a mineral?", "expected": "yes", "meta": {"negated": false}}
+{"id": "task.0019", "prompt": "Context: A ferrow is a plant.\nQuestion: Is a ferrow a instrument?", "expected": "no", "meta": {"negated": false}}
+{"id": "task.0020", "prompt": "Context: A grelbin is a vehicle.\nQuestion: Is a grelbin not a vehicle?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0021", "prompt": "Context: A quillow is a fabric.\nQuestion: Is a quillow not a bird?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0022", "prompt": "Context: A drimble is a instrument.\nQuestion: Is a drimble not a instrument?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0023", "prompt": "Context: A vantok is a container.\nQuestion: Is a vantok not a mineral?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0024", "prompt": "Context: A morrel is a bird.\nQuestion: Is a morrel not a bird?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0025", "prompt": "Context: A sculp is a tool.\nQuestion: Is a sculp not a vehicle?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0026", "prompt": "Context: A tarnid is a mineral.\nQuestion: Is a tarnid not a mineral?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0027", "prompt": "Context: A orvex is a plant.\nQuestion: Is a orvex not a instrument?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0028", "prompt": "Context: A plindle is a vehicle.\nQuestion: Is a plindle not a vehicle?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0029", "prompt": "Context: A ferrow is a fabric.\nQuestion: Is a ferrow not a bird?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0030", "prompt": "Context: A grelbin is a instrument.\nQuestion: Is a grelbin not a instrument?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0031", "prompt": "Context: A quillow is a container.\nQuestion: Is a quillow not a mineral?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0032", "prompt": "Context: A drimble is a bird.\nQuestion: Is a drimble not a bird?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0033", "prompt": "Context: A vantok is a tool.\nQuestion: Is a vantok not a vehicle?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0034", "prompt": "Context: A morrel is a mineral.\nQuestion: Is a morrel not a mineral?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0035", "prompt": "Context: A sculp is a plant.\nQuestion: Is a sculp not a instrument?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0036", "prompt": "Context: A tarnid is a vehicle.\nQuestion: Is a tarnid not a vehicle?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0037", "prompt": "Context: A orvex is a fabric.\nQuestion: Is a orvex not a bird?", "expected": "yes", "meta": {"negated": true}}
+{"id": "task.0038", "prompt": "Context: A plindle is a instrument.\nQuestion: Is a plindle not a instrument?", "expected": "no", "meta": {"negated": true}}
+{"id": "task.0039", "prompt": "Context: A ferrow is a container.\nQuestion: Is a ferrow not a mineral?", "expected": "yes", "meta": {"negated": true}}
