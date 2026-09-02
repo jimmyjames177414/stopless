@@ -1,7 +1,24 @@
-# Stopless
+<div align="center">
 
-**Stopless measures which parts of a prompt your model actually needs, by deleting them and
-scoring what breaks.**
+<img src="https://raw.githubusercontent.com/jimmyjames177414/stopless/main/docs/banner.jpg" alt="jimmyjames177414" width="100%">
+
+# stopless
+
+**Measure which parts of a prompt your model actually needs, by deleting them and scoring what breaks.**
+
+[![CI](https://github.com/jimmyjames177414/stopless/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmyjames177414/stopless/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/stopless.svg)](https://pypi.org/project/stopless/)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://pypi.org/project/stopless/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+</div>
+
+In 2020 I compiled one of the most-copied "complete English stopword lists" on GitHub —
+11,017 characters of words to throw away, posted as
+[a comment](https://gist.github.com/sebleier/554280?permalink_comment_id=3126707) on a
+stopwords gist that has drawn 64 forks and 78 comments since 2010. It has been cited in
+published research. **Stopless is me asking whether that list was ever a good idea for LLMs,
+and measuring the answer.**
 
 Stopword lists are a 1950s answer to "which words don't matter?" — fixed, hand-made, and
 model-agnostic. Modern prompt engineering inherited the instinct (trim the filler, shorten
@@ -16,6 +33,8 @@ classical stopword list would have deleted on sight.
 ## Show me it working
 
 No API key and no network — the demo replays recorded responses. Runs from a fresh clone:
+
+<img src="https://raw.githubusercontent.com/jimmyjames177414/stopless/main/docs/demo.png" alt="stopless finding anti-stopwords" width="100%">
 
 ```bash
 git clone https://github.com/jimmyjames177414/stopless && cd stopless
@@ -295,6 +314,12 @@ Stopless answers *"across 200 prompts, which recurring elements can I delete fro
 this kind, for this model, and which will bite me?"* Per-query attribution versus a
 corpus-level reusable vocabulary.
 
+The suspicion that stopword removal is not free predates LLMs entirely: classical NLP was
+already comparing it against downstream task accuracy, e.g.
+[*Comparative analysis of effect of stopwords removal on sentiment classification*](https://ieeexplore.ieee.org/document/7375527/)
+(IEEE). Stopless is that question asked of a model rather than a classifier, and answered per
+model and per task rather than once.
+
 Negation fragility in LLMs is a long-established finding and is not ours. Removing stopwords
 and measuring the effect has been published. What we could not find published is the
 combination: word- and phrase-level ablation scored against a **real task metric**, aggregated
@@ -355,7 +380,7 @@ outside `src/`, so adding a class or a language never means reading Python. See
 ```bash
 git clone https://github.com/jimmyjames177414/stopless && cd stopless
 uv venv && uv pip install -e ".[dev]"
-uv run pytest -m "not live"     # 339 tests, no API key, no network
+uv run pytest -m "not live"     # 348 tests, no API key, no network
 uv run ruff check . && uv run ruff format --check .
 uv run mypy --strict src/
 ```
@@ -370,3 +395,18 @@ against is a wish.
 ## Licence
 
 [Apache-2.0](LICENSE).
+
+---
+
+<div align="center">
+<img src="https://raw.githubusercontent.com/jimmyjames177414/stopless/main/docs/avatar.png" width="80" alt="James Miller">
+
+**James Miller** · [@jimmyjames177414](https://github.com/jimmyjames177414)
+
+<sub>One of five projects measuring what context actually does to AI systems:<br>
+<a href="https://github.com/jimmyjames177414/stopless">stopless</a> ·
+<a href="https://github.com/jimmyjames177414/stopbench">stopbench</a> ·
+<a href="https://github.com/jimmyjames177414/mincontext">mincontext</a> ·
+<a href="https://github.com/jimmyjames177414/validwhile">validwhile</a> ·
+<a href="https://github.com/jimmyjames177414/errorbars">errorbars</a></sub>
+</div>

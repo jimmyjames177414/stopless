@@ -39,6 +39,29 @@ scores against a task metric rather than testing a failure predicate. They are s
 that a reader handed a Stopless results directory alongside another tool's output is
 reading one spec and not two.
 
+## Spec 0.1.1: the `verdict` field
+
+`Outcome.verdict` was added to CXS on 2026-09-02 as an optional, additive field, because
+`passed` is a boolean and a boolean cannot represent a third outcome. Folding `inconclusive`
+into `passed: false` reports an unresolved trial as a failure, which is precisely the kind of
+number this portfolio exists to argue against.
+
+Stopless's position:
+
+- **It accepts it.** The vendored `outcome.schema.json` permits `verdict`, so a Stopless
+  reader can validate another producer's 0.1.1 output. A vendored schema that rejects
+  conformant files is worse than no schema.
+- **It emits it**, as `"true"` / `"false"` derived from `passed`, which the spec requires to
+  agree. All six Stopless scorers are binary, so it can never produce `inconclusive` or
+  `error`; emitting `verdict` anyway costs one derived property and stops a
+  `verdict`-only reader skipping every record Stopless writes.
+- **`cxs_version` stays `"0.1"`.** The field is additive and Stopless uses none of the
+  behaviour that 0.1.1 exists to enable, so claiming the newer version would overstate what
+  the files demonstrate.
+
+An aggregator reading Stopless output must still count `inconclusive` and `error` separately
+if it also reads producers that emit them, and must never fold either into a pass rate.
+
 ## Stopless extension fields
 
 Two fields are Stopless additions rather than CXS v0.1, and any CXS reader may ignore both:

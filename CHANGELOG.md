@@ -40,7 +40,7 @@ First release. Pre-1.0: the CLI surface and the `signal-map.json` shape may chan
   `outcomes.jsonl`, `report.json`, `report.md` — plus `signal-map.json`, the durable,
   committable artifact, which carries its own caveats.
 - **Scorers**: `exact_match`, `contains`, `numeric_tolerance`, `json_field`, `regex`, `script`.
-- Two offline demos with the scripts that generate them, and 339 tests that run with no API
+- Two offline demos with the scripts that generate them, and 348 tests that run with no API
   key and no network.
 
 ### Deliberately not included

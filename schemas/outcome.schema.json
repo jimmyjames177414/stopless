@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jimmyjames177414/stopless/schemas/outcome.schema.json",
   "title": "Outcome",
-  "description": "CXS v0.1. The scored result of a trial. Separated from Trial so a run can be re-scored without re-calling the model, which is what makes cached results reusable across scorers.",
+  "description": "CXS v0.1 (with the additive 0.1.1 'verdict' field). The scored result of a trial. Separated from Trial so a run can be re-scored without re-calling the model, which is what makes cached results reusable across scorers.",
   "type": "object",
-  "required": ["trial_id", "scorer", "score", "passed"],
+  "required": ["trial_id", "scorer", "score"],
   "properties": {
     "trial_id": { "type": "string" },
     "scorer": {
@@ -12,8 +12,39 @@
       "description": "Versioned, e.g. exact_match:v1, so re-scoring with a changed scorer is visible rather than silent."
     },
     "score": { "type": "number", "minimum": 0, "maximum": 1 },
-    "passed": { "type": "boolean" },
+    "passed": {
+      "type": "boolean",
+      "description": "Binary outcome. Required only in the sense that an Outcome must carry 'passed' or 'verdict' or both; a producer emitting 'inconclusive' or 'error' MUST omit it rather than guess, so a reader that understands only 'passed' skips the record instead of misreading it."
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["true", "false", "inconclusive", "error"],
+      "description": "Added in spec 0.1.1, optional and additive. A boolean cannot represent a third outcome, and squashing 'inconclusive' into 'passed: false' reports an unresolved trial as a failure. Stopless emits both 'passed' and 'verdict' because all six of its scorers are binary. An aggregator must count 'inconclusive' and 'error' separately and never fold either into a pass rate."
+    },
     "detail": { "type": "object", "additionalProperties": true }
   },
+  "allOf": [
+    {
+      "$comment": "An Outcome must state its result somehow. Nothing written against 0.1 becomes invalid, because 'passed' alone still satisfies this.",
+      "anyOf": [{ "required": ["passed"] }, { "required": ["verdict"] }]
+    },
+    {
+      "$comment": "0.1.1: a third verdict MUST NOT be accompanied by a guessed boolean.",
+      "if": {
+        "required": ["verdict"],
+        "properties": { "verdict": { "enum": ["inconclusive", "error"] } }
+      },
+      "then": { "not": { "required": ["passed"] } }
+    },
+    {
+      "$comment": "0.1.1: where both are present they must agree.",
+      "if": { "required": ["verdict"], "properties": { "verdict": { "const": "true" } } },
+      "then": { "properties": { "passed": { "const": true } } }
+    },
+    {
+      "if": { "required": ["verdict"], "properties": { "verdict": { "const": "false" } } },
+      "then": { "properties": { "passed": { "const": false } } }
+    }
+  ],
   "additionalProperties": false
 }

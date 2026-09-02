@@ -217,6 +217,14 @@ class Outcome:
 
     Kept separate from :class:`Trial` so a run can be re-scored without re-calling the
     model — this is what makes cached results reusable across scorers.
+
+    ``verdict`` was added in CXS 0.1.1 because ``passed`` is a boolean and so cannot carry a
+    third outcome: squashing ``inconclusive`` into ``passed: false`` reports an unresolved
+    trial as a failure. All six Stopless scorers are binary, so it never produces
+    ``inconclusive`` or ``error`` — but it emits ``verdict`` anyway, since deriving it costs
+    nothing and a reader that understands only ``verdict`` would otherwise skip every record
+    Stopless writes. The spec requires the two to agree when both are present, which
+    :meth:`to_json` guarantees by deriving one from the other.
     """
 
     trial_id: str
@@ -225,12 +233,17 @@ class Outcome:
     passed: bool
     detail: dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def verdict(self) -> str:
+        return "true" if self.passed else "false"
+
     def to_json(self) -> dict[str, Any]:
         return {
             "trial_id": self.trial_id,
             "scorer": self.scorer,
             "score": self.score,
             "passed": self.passed,
+            "verdict": self.verdict,
             "detail": self.detail,
         }
 

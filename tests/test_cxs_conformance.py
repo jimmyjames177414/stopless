@@ -194,6 +194,104 @@ class TestSchemasActuallyReject:
         with pytest.raises(jsonschema.ValidationError):
             validator(schema_dir, registry, "outcome.schema.json").validate(outcome)
 
+    def test_an_unknown_verdict_is_rejected(
+        self, demo_results: Path, schema_dir: Path, registry
+    ) -> None:
+        outcome = read_jsonl(demo_results / "outcomes.jsonl")[0]
+        outcome["verdict"] = "maybe"
+        with pytest.raises(jsonschema.ValidationError):
+            validator(schema_dir, registry, "outcome.schema.json").validate(outcome)
+
+
+class TestVerdictField:
+    """CXS 0.1.1 added Outcome.verdict, optional and additive."""
+
+    def test_every_outcome_carries_a_verdict_that_agrees_with_passed(
+        self, demo_results: Path
+    ) -> None:
+        """The spec requires the two to agree wherever both are present."""
+        outcomes = read_jsonl(demo_results / "outcomes.jsonl")
+        assert outcomes
+        for outcome in outcomes:
+            assert outcome["verdict"] in {"true", "false"}
+            assert outcome["verdict"] == ("true" if outcome["passed"] else "false")
+
+    def test_stopless_never_emits_inconclusive_or_error(self, demo_results: Path) -> None:
+        """All six scorers are binary; a third verdict would mean one of them changed."""
+        verdicts = {o["verdict"] for o in read_jsonl(demo_results / "outcomes.jsonl")}
+        assert verdicts <= {"true", "false"}
+
+    def test_the_schema_accepts_a_third_verdict_from_another_producer(
+        self, demo_results: Path, schema_dir: Path, registry
+    ) -> None:
+        """A vendored schema that rejects conformant files is worse than no schema.
+
+        A producer emitting `inconclusive` must omit `passed` rather than guess, so a reader
+        that understands only `passed` skips the record instead of misreading it.
+        """
+        check = validator(schema_dir, registry, "outcome.schema.json")
+        for verdict in ("inconclusive", "error"):
+            check.validate(
+                {
+                    "trial_id": "01J",
+                    "scorer": "ltl3:v1",
+                    "score": 0.0,
+                    "verdict": verdict,
+                    "detail": {},
+                }
+            )
+
+    def test_the_schema_still_accepts_a_plain_0_1_outcome(self, schema_dir: Path, registry) -> None:
+        """Nothing written against 0.1 becomes invalid."""
+        validator(schema_dir, registry, "outcome.schema.json").validate(
+            {"trial_id": "01J", "scorer": "exact_match:v1", "score": 1.0, "passed": True}
+        )
+
+    def test_the_schema_rejects_a_guessed_boolean_beside_a_third_verdict(
+        self, schema_dir: Path, registry
+    ) -> None:
+        """`inconclusive` with `passed: false` is the exact bug 0.1.1 exists to prevent."""
+        with pytest.raises(jsonschema.ValidationError):
+            validator(schema_dir, registry, "outcome.schema.json").validate(
+                {
+                    "trial_id": "01J",
+                    "scorer": "ltl3:v1",
+                    "score": 0.0,
+                    "passed": False,
+                    "verdict": "inconclusive",
+                }
+            )
+
+    def test_the_schema_rejects_a_verdict_that_contradicts_passed(
+        self, schema_dir: Path, registry
+    ) -> None:
+        """The spec's agreement rule, machine-checked rather than left as prose."""
+        check = validator(schema_dir, registry, "outcome.schema.json")
+        for passed, verdict in ((True, "false"), (False, "true")):
+            with pytest.raises(jsonschema.ValidationError):
+                check.validate(
+                    {
+                        "trial_id": "01J",
+                        "scorer": "exact_match:v1",
+                        "score": 1.0,
+                        "passed": passed,
+                        "verdict": verdict,
+                    }
+                )
+
+    def test_the_schema_rejects_an_outcome_that_states_no_result(
+        self, schema_dir: Path, registry
+    ) -> None:
+        with pytest.raises(jsonschema.ValidationError):
+            validator(schema_dir, registry, "outcome.schema.json").validate(
+                {"trial_id": "01J", "scorer": "exact_match:v1", "score": 1.0}
+            )
+
+    def test_the_manifest_does_not_claim_the_newer_spec_version(self, demo_results: Path) -> None:
+        """Stopless uses none of the behaviour 0.1.1 exists to enable, so it stays at 0.1."""
+        manifest = json.loads((demo_results / "manifest.json").read_text(encoding="utf-8"))
+        assert manifest["cxs_version"] == "0.1"
+
     def test_a_manifest_with_the_wrong_cxs_version_is_rejected(
         self, demo_results: Path, schema_dir: Path, registry
     ) -> None:
