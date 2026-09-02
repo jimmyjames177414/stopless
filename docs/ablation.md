@@ -96,3 +96,14 @@ an estimate, it is marked `~` everywhere it appears, and `manifest.json` records
 
 Where the provider does report usage, the real numbers are used and the source says
 `provider_usage`.
+
+**Token totals count only what was actually sent.** They share a denominator with
+`model_calls`, so a run whose cache served everything reports `0 model calls` and `0 prompt
+tokens` rather than a call count of zero beside a six-figure token figure. Arms that reused
+the control response, and requests served from cache, cost nothing and are counted as
+nothing.
+
+`stopless --dry-run` answers the other question — what a *cold* run would send. It counts
+**distinct** requests, because two arms that produce identical prompt text are paid for once
+when the cache is on. Passing `--no-cache` re-sends those, so an uncached run legitimately
+makes more calls than the dry run predicted.

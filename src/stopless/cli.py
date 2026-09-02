@@ -401,8 +401,13 @@ def _print_dry_run(config: RunConfig, palette: Palette) -> int:
     print(palette.bold(f"  model calls                    {summary['model_calls']:,}"))
     print(f"  estimated prompt tokens        ~{summary['estimated_prompt_tokens']:,}")
     print()
-    print(palette.dim("  Token count is an estimate from a 4-chars-per-token heuristic, not"))
-    print(palette.dim("  provider accounting. Cache hits from an earlier run reduce this further."))
+    print(palette.dim("  Counts DISTINCT requests, which is what a cold run with the cache on"))
+    print(palette.dim("  will send: two arms that produce identical prompt text are paid for"))
+    print(palette.dim("  once. Passing --no-cache re-sends those, so it costs more than this."))
+    print(palette.dim("  Hits from an earlier run reduce it further."))
+    print()
+    print(palette.dim("  Tokens are estimated from a 4-chars-per-token heuristic, not from"))
+    print(palette.dim("  provider accounting."))
     print()
     return 0
 

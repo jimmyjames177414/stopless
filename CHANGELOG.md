@@ -35,7 +35,8 @@ First release. Pre-1.0: the CLI surface and the `signal-map.json` shape may chan
 - **Providers**: any OpenAI-compatible `/v1/chat/completions` endpoint, a deterministic
   offline `MockProvider`, and cassette record/replay.
 - **Cost control**: content-addressed response cache, `--dry-run` with an exact call count,
-  `--max-calls` hard stop.
+  `--max-calls` hard stop. Token totals count only requests actually sent, so they share a
+  denominator with the call count; `--dry-run` separately reports what a cold run would send.
 - **CXS v0.1 output** — `manifest.json`, `interventions.json`, `trials.jsonl`,
   `outcomes.jsonl`, `report.json`, `report.md` — plus `signal-map.json`, the durable,
   committable artifact, which carries its own caveats.

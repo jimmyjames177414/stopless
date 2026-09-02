@@ -296,6 +296,7 @@ def run(config: RunConfig) -> RunResult:
 
                 started_call = time.monotonic()
                 cached = False
+                made_call = False
                 if unchanged and (item.id, repeat_index) in control_responses:
                     completion = control_responses[(item.id, repeat_index)]
                     cached = True
@@ -325,19 +326,37 @@ def run(config: RunConfig) -> RunResult:
                                 f"{repeat_index}: {exc}"
                             ) from exc
                         model_calls += 1
+                        made_call = True
                         cache.put(key, completion)
                 latency_ms = int((time.monotonic() - started_call) * 1000)
 
                 if is_control:
                     control_responses[(item.id, repeat_index)] = completion
 
-                estimated_prompt_tokens += estimate_tokens((system_text or "") + "\n" + prompt_text)
+                # Token totals count only what was actually sent, so that they share a
+                # denominator with `model_calls`. Accruing them per *logical* trial instead
+                # made the two counters silently mean different things -- a run whose cache
+                # served everything reported 0 calls beside a six-figure token count, and a
+                # partially warm run reported a token figure that no longer matched its own
+                # call count. Both are the same prompt text either way; the question the
+                # footer answers is "what did this run send", and `--dry-run` answers "what
+                # would a cold run send".
+                if made_call:
+                    if completion.prompt_tokens is None:
+                        estimated_prompt_tokens += estimate_tokens(
+                            (system_text or "") + "\n" + prompt_text
+                        )
+                        usage_missing = True
+                    else:
+                        observed_prompt_tokens += completion.prompt_tokens
+                    if completion.completion_tokens is None:
+                        usage_missing = True
+                    else:
+                        observed_completion_tokens += completion.completion_tokens
+
                 if completion.prompt_tokens is None or completion.completion_tokens is None:
-                    usage_missing = True
                     usage = None
                 else:
-                    observed_prompt_tokens += completion.prompt_tokens
-                    observed_completion_tokens += completion.completion_tokens
                     usage = Usage(
                         prompt_tokens=completion.prompt_tokens,
                         completion_tokens=completion.completion_tokens,
@@ -493,7 +512,11 @@ def run(config: RunConfig) -> RunResult:
         cache_stats=cache.stats(),
         determinism=determinism,
         warnings=warnings,
-        prompt_tokens=estimated_prompt_tokens if usage_missing else observed_prompt_tokens,
+        # Mixed sources are possible in principle (one provider reporting usage, another
+        # not), so the total is the sum of both and the label degrades to "estimated" the
+        # moment any single call went unaccounted for. Overstating provenance is the one
+        # failure this whole module exists to avoid.
+        prompt_tokens=observed_prompt_tokens + estimated_prompt_tokens,
         completion_tokens=None if usage_missing else observed_completion_tokens,
         tokens_source="estimated" if usage_missing else "provider_usage",
         duration_s=time.monotonic() - started,

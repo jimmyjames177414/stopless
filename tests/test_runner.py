@@ -154,6 +154,77 @@ class TestCaching:
         assert result.reused_control == 4, "t.0 and t.2 contain no 'not', across two repeats"
 
 
+class TestTokenAccounting:
+    """Token totals and `model_calls` must share a denominator.
+
+    They did not, once: tokens accrued per *logical* trial while calls counted actual
+    provider hits, so the footer could print `0 model calls` beside a six-figure token
+    count. Both numbers are true of different things, and printing them side by side made
+    a correct run look self-contradictory. The footer answers "what did this run send";
+    `--dry-run` answers "what would a cold run send".
+    """
+
+    def test_a_fully_warm_cache_sends_no_tokens(self, tiny_corpus, tmp_path) -> None:
+        cache_dir = tmp_path / "cache"
+        first = run(
+            make_config(
+                tiny_corpus, tmp_path, cache=ResponseCache(directory=cache_dir, enabled=True)
+            )
+        )
+        assert first.model_calls > 0
+        assert first.prompt_tokens > 0
+
+        warm = run(
+            make_config(
+                tiny_corpus, tmp_path, cache=ResponseCache(directory=cache_dir, enabled=True)
+            )
+        )
+        assert warm.model_calls == 0
+        assert warm.prompt_tokens == 0, "nothing was sent, so nothing was spent"
+
+    def test_reused_control_arms_are_not_counted_as_tokens_sent(
+        self, tiny_corpus, tmp_path
+    ) -> None:
+        """Two of the four items contain no 'not', so their ablated arm is never sent."""
+        result = run(make_config(tiny_corpus, tmp_path))
+        every_trial = run(make_config(tiny_corpus, tmp_path, elements=[LexicalElement("a")]))
+        assert result.reused_control == 4
+        assert every_trial.reused_control == 0
+        assert result.prompt_tokens < every_trial.prompt_tokens
+
+    def test_tokens_track_calls_not_trials(self, tiny_corpus, tmp_path) -> None:
+        result = run(make_config(tiny_corpus, tmp_path))
+        trials = len(result.trials)
+        assert result.model_calls < trials, "this corpus has reusable arms"
+        # Every sent request is at least one token, and no unsent one contributes.
+        assert result.model_calls <= result.prompt_tokens
+        assert result.tokens_source in {"estimated", "provider_usage"}
+
+    def test_the_dry_run_prediction_matches_a_cold_cached_run(self, tiny_corpus, tmp_path) -> None:
+        """--dry-run exists to size a run before paying for it, so it must agree with one.
+
+        It predicts *distinct* requests, which is what a cold run with the cache on will
+        send. In this corpus that is fewer than one per non-reused trial, because removing
+        ``not`` from "Is a widget not a tool?" produces text byte-identical to the control
+        prompt of "Is a widget a tool?" — a real request the run only pays for once.
+        """
+        predicted = dry_run_summary(make_config(tiny_corpus, tmp_path))
+        actual = run(
+            make_config(
+                tiny_corpus,
+                tmp_path,
+                cache=ResponseCache(directory=tmp_path / "cold", enabled=True),
+            )
+        )
+        assert predicted["model_calls"] == actual.model_calls
+
+    def test_no_cache_sends_more_than_the_dry_run_predicted(self, tiny_corpus, tmp_path) -> None:
+        """The gotcha that follows: --no-cache re-sends requests the prediction deduped."""
+        predicted = dry_run_summary(make_config(tiny_corpus, tmp_path))
+        uncached = run(make_config(tiny_corpus, tmp_path))
+        assert uncached.model_calls > predicted["model_calls"]
+
+
 class TestScope:
     def test_affected_scope_reports_only_the_items_that_contain_the_element(
         self, tiny_corpus, tmp_path

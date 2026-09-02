@@ -81,7 +81,7 @@ LOW INFORMATION  (small effect, bounded)
   model mock-negation-qa:v1 · 120 items · 5 repeats · 2,410 model calls · median observed MDE 5.7pp
   control accuracy 97.5% · scorer exact_match:v1 · ablation delete · scope affected · stochastic
   95% percentile bootstrap over items (10,000 resamples) · p-values sign-flip permutation, Holm across 10 element(s)
-  anti-stopword band = must-keep ∩ en_nltk (179 words) · prompt tokens 257,600 (estimated)
+  anti-stopword band = must-keep ∩ en_nltk (179 words) · prompt tokens 83,645 (estimated)
   replayed from cassette.json (recorded by examples/negation_qa/build_corpus.py (stopless 0.1.0); responses came from a synthetic/mock provider)
 ```
 
