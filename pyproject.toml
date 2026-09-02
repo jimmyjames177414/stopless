@@ -1,0 +1,122 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "stopless"
+version = "0.1.0"
+description = "Measure which parts of a prompt your model actually needs, by deleting them and scoring what breaks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "jimmyjames177414" }]
+keywords = [
+    "llm",
+    "prompt-engineering",
+    "ablation",
+    "stopwords",
+    "evaluation",
+    "context-engineering",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "jsonschema>=4.20",
+    "types-PyYAML>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jimmyjames177414/stopless"
+Repository = "https://github.com/jimmyjames177414/stopless"
+Issues = "https://github.com/jimmyjames177414/stopless/issues"
+Changelog = "https://github.com/jimmyjames177414/stopless/blob/main/CHANGELOG.md"
+
+[project.scripts]
+stopless = "stopless.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stopless"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# `data/` and `schemas/` live at the repo root on purpose: they are contributable
+# DATA, not code. They are vendored into the wheel here so an installed copy can
+# find them without a repo checkout. See stopless.resources for the lookup order.
+"data" = "stopless/_data"
+"schemas" = "stopless/_schemas"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/data",
+    "/schemas",
+    "/examples",
+    "/docs",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/NOVELTY.md",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RET", "RUF"]
+ignore = [
+    # Stopless deliberately keeps some long, prose-heavy literals (report text,
+    # help strings) rather than wrapping them into unreadable fragments.
+    "E501",
+    # The statistics docstrings and the terminal output use real mathematical
+    # typography — minus sign, middle dot, alpha, radical, en dash, delta. Replacing
+    # those with ASCII lookalikes to satisfy an ambiguity check would make the
+    # methodology harder to read, which is the opposite of the point.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = "yaml"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "live: test requires a real model endpoint and network access (deselected by default)",
+]
