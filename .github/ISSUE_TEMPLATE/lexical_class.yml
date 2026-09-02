@@ -1,0 +1,55 @@
+name: Lexical class or word list
+description: Propose a new lexical class, a change to an existing one, or a new language.
+labels: ["data", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the easiest useful contribution to Stopless and it needs no Python.
+        `data/lexical_classes/*.yaml` are plain data files; `CONTRIBUTING.md` has the format.
+        Feel free to open a pull request directly instead of an issue.
+
+  - type: input
+    id: class-name
+    attributes:
+      label: Class name
+      placeholder: "causal, or negation_de"
+    validations:
+      required: true
+
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why this is a class
+      description: >
+        What do these words have in common, and why would deleting them be an interesting
+        thing to measure? The most useful part of a class file is the reasoning about what
+        you left out.
+    validations:
+      required: true
+
+  - type: textarea
+    id: words
+    attributes:
+      label: The words
+      description: One per line. Quote anything YAML would read as a boolean (no, yes, on, off, y, n).
+      render: yaml
+    validations:
+      required: true
+
+  - type: textarea
+    id: judgement-calls
+    attributes:
+      label: Judgement calls
+      description: >
+        Words you deliberately excluded, and words that could arguably belong to another
+        class. For example `only` lives in `exception` and `just` in `filler`, because
+        "just check the logs" and "only check the logs" are different instructions.
+
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "English (en)"
+    validations:
+      required: true

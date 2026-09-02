@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · py${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        # The Windows runner defaults to PowerShell, which does not understand the
+        # backslash line continuations in the demo step below.
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          # One macOS and one Windows job to catch path assumptions.
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install
+        run: uv sync --python ${{ matrix.python-version }} --extra dev
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Types
+        run: uv run mypy --strict src/
+
+      # No secrets are configured for this workflow, deliberately. Anything that needs a
+      # live endpoint is marked @pytest.mark.live and deselected here, so a fork's pull
+      # request runs the identical suite.
+      - name: Test
+        run: uv run pytest -m "not live"
+
+      - name: Offline demo must actually run
+        run: |
+          uv run stopless --version
+          uv run stopless power --items 200 --repeats 5 --baseline 0.8
+          uv run stopless analyze examples/negation_qa/prompts.jsonl \
+            --cassette examples/negation_qa/cassette.json \
+            --words "not,without,please" --repeats 5 --no-cache --quiet
+          uv run stopless instructions examples/instruction_ablation/AGENTS.example.md \
+            --suite examples/instruction_ablation/tasks.jsonl \
+            --cassette examples/instruction_ablation/cassette.json \
+            --repeats 5 --no-cache --quiet
+
+  build:
+    name: Build and import from a clean install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Build the wheel and sdist
+        run: uv build
+
+      - name: Install the wheel in a clean environment and import it
+        run: |
+          uv venv /tmp/clean
+          uv pip install --python /tmp/clean/bin/python dist/*.whl
+          /tmp/clean/bin/python -c "import stopless; print(stopless.__version__)"
+          # The bundled data must resolve from an installed wheel, not just a checkout.
+          /tmp/clean/bin/python -c "
+          from stopless.selectors import available_classes
+          from stopless.stopwords import load_stopword_list
+          assert 'negation' in available_classes()
+          assert len(load_stopword_list()) == 179
+          print('bundled data OK')
+          "
+          /tmp/clean/bin/stopless power --items 100

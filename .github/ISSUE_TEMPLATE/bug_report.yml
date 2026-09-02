@@ -1,0 +1,77 @@
+name: Bug report
+description: Something behaves differently from how it is documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. If the bug is a **wrong number** rather than a crash, please
+        say which number and what you expected — `docs/statistics.md` and
+        `docs/classification.md` document what each one means, and the answer being
+        surprising is not always the answer being wrong.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: The exact command
+      description: The full `stopless …` invocation. Redact anything sensitive.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: >
+        The terminal output or traceback. If the run produced a results directory,
+        `signal-map.json` is the single most useful file to attach — it records the model,
+        corpus hash, scorer, N, repeats, ablation mode and stopword list.
+      render: shell
+
+  - type: input
+    id: version
+    attributes:
+      label: Stopless version
+      description: Output of `stopless --version`.
+      placeholder: "stopless 0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Python and OS
+      placeholder: "Python 3.12.3, Ubuntu 24.04"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - mock
+        - cassette
+        - Ollama
+        - vLLM / LM Studio / llama.cpp
+        - OpenAI
+        - other OpenAI-compatible endpoint
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Reproducibility
+      options:
+        - label: I can reproduce this with `--provider mock` or a cassette (no API key needed)
+        - label: This only happens against a live model endpoint

@@ -1,0 +1,59 @@
+name: Report a result from a real model
+description: You ran Stopless against a real endpoint and found something.
+labels: ["result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These are very welcome. The demos in this repository are synthetic by necessity —
+        real runs cost real money — so results from real models are the thing the project
+        most lacks.
+
+        **Please attach `signal-map.json`.** It records the model, the corpus hash, the
+        scorer, N, repeats, the ablation mode, the reference stopword list and the caveats.
+        A screenshot of the terminal map without it is not enough to act on.
+
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: "qwen3:8b via Ollama"
+    validations:
+      required: true
+
+  - type: textarea
+    id: finding
+    attributes:
+      label: What you found
+      description: Which elements, which bands, and with what intervals.
+    validations:
+      required: true
+
+  - type: textarea
+    id: corpus
+    attributes:
+      label: The corpus
+      description: >
+        What the task was, how many items, where the items came from, and whether the corpus
+        can be shared. It does not have to be shareable to be worth reporting.
+    validations:
+      required: true
+
+  - type: textarea
+    id: signal-map
+    attributes:
+      label: signal-map.json
+      description: Paste it or attach it. Redact anything sensitive first.
+      render: json
+
+  - type: checkboxes
+    id: honesty
+    attributes:
+      label: Before you post
+      options:
+        - label: The run included the mandatory control arm (it does unless you edited the code)
+          required: true
+        - label: I am reporting intervals, not just point estimates
+          required: true
+        - label: I have not tuned the thresholds after seeing the result
+          required: true

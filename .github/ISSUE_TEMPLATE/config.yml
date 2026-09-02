@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/jimmyjames177414/stopless/security/advisories/new
+    about: Please report privately rather than in a public issue. See SECURITY.md.
+  - name: Question about the statistics
+    url: https://github.com/jimmyjames177414/stopless/blob/main/docs/statistics.md
+    about: The bootstrap, the permutation test, Holm, and both MDEs are documented here first.

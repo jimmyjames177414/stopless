@@ -1,0 +1,46 @@
+name: Feature request
+description: Propose something Stopless should be able to do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before opening this, please check the **Not built yet** section of the README. Five
+        things are already known gaps and tracked as `help-wanted`: an LLM-judge scorer,
+        automatic n-gram element discovery, interaction effects, cross-model consistency
+        reports, and local HuggingFace support. If yours is one of those, comment on the
+        existing issue rather than opening a new one.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to find out about your prompts that Stopless cannot tell you?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like it to do
+    validations:
+      required: true
+
+  - type: textarea
+    id: confounds
+    attributes:
+      label: What would make the answer wrong
+      description: >
+        Optional, but the most valuable box on this form. Most measurement features are easy
+        to build and hard to make honest — an LLM judge is not shipped precisely because the
+        judge is itself sensitive to the words being ablated. If your proposal has a confound,
+        naming it here is a head start rather than an objection.
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This can be done without adding a runtime dependency
+        - label: This can be tested offline, with no API key and no network
+        - label: I would be willing to work on it
