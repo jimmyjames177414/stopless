@@ -310,7 +310,10 @@ def run(config: RunConfig) -> RunResult:
                             raise BudgetExceeded(
                                 f"--max-calls {config.max_calls} reached after {model_calls} "
                                 f"model calls (arm {intervention.id!r}, item {item.id!r}). "
-                                f"Raw trials so far are already on disk; re-run to resume."
+                                f"Nothing was written: results are only written once a run "
+                                f"completes. Responses already fetched are in the cache, so "
+                                f"re-running with a larger budget will not pay for them twice. "
+                                f"Use --dry-run to size the grid first."
                             )
                         try:
                             completion = config.provider.complete(

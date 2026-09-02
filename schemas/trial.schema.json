@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jimmyjames177414/stopless/schemas/trial.schema.json",
   "title": "Trial",
-  "description": "CXS v0.1. One execution. Raw, never aggregated in place. trials.jsonl is append-only and never rewritten, so a crashed run resumes and raw data survives for re-analysis.",
+  "description": "CXS v0.1. One execution. Raw, never aggregated in place, so raw data survives for re-analysis and re-scoring. NOTE: the CXS spec describes trials.jsonl as append-only so that a crashed run can resume. Stopless v0.1 does NOT implement resume -- it writes the whole file once, at the end of a completed run. Partial runs produce no results directory at all.",
   "type": "object",
   "required": [
     "trial_id",

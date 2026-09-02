@@ -220,12 +220,16 @@ A CXS v0.1 results directory (see [`schemas/`](schemas/)):
 results/<experiment_id>/
   manifest.json          # what was run, on what, with which seed and determinism claim
   interventions.json     # every arm, including the mandatory noop control
-  trials.jsonl           # one raw execution per line, append-only, never aggregated
+  trials.jsonl           # one raw execution per line, raw, never aggregated
   outcomes.jsonl         # scores, separate from trials so a run can be re-scored for free
   report.json            # aggregates and statistics
   report.md              # the human-readable version
   signal-map.json        # ← the durable artifact
 ```
+
+A results directory is written once, when a run completes. There is no resume: a run stopped
+by `--max-calls` or a crash produces no results directory, though its responses are in the
+cache so re-running does not pay for them twice.
 
 `signal-map.json` is the point. It is a committable, diffable statement of *for this model,
 on this task, these elements are safe to delete and these will bite you* — and it carries
