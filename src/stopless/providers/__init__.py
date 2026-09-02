@@ -6,6 +6,7 @@ from stopless.providers.base import Completion, Provider, ProviderError
 from stopless.providers.cassette import (
     CassetteMiss,
     CassetteProvider,
+    RecordingProvider,
     fingerprint,
     write_cassette,
 )
@@ -27,6 +28,7 @@ __all__ = [
     "OpenAICompatibleProvider",
     "Provider",
     "ProviderError",
+    "RecordingProvider",
     "fingerprint",
     "resolve_api_key",
     "write_cassette",

@@ -11,7 +11,7 @@
    "temperature": 0.0
   },
   "real_model": false,
-  "recorded_at": "2026-09-02T21:04:26Z",
+  "recorded_at": "2026-09-02T21:22:05Z",
   "recorded_by": "examples/instruction_ablation/build_suite.py (stopless 0.1.0)"
  },
  "entries": {

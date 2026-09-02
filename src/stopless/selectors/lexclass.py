@@ -99,6 +99,14 @@ def _parse(document: object, path: Path) -> LexicalClass:
     specs: list[PatternSpec] = []
     words: list[str] = []
     for entry in raw_words:
+        if isinstance(entry, bool):
+            # YAML 1.1 turns bare no/yes/on/off/y/n into booleans, and "no" is a negation
+            # word this project cares about a lot. Without this message a contributor gets
+            # "must be a non-empty string" for a line that plainly contains a string.
+            raise LexicalClassError(
+                f"{path}: YAML parsed a bare word as the boolean {entry!r}. Quote it: "
+                f"use '\"no\"' rather than 'no'. The same applies to yes, on, off, y and n."
+            )
         if not isinstance(entry, str) or not entry.strip():
             raise LexicalClassError(f"{path}: every 'words' entry must be a non-empty string")
         term = entry.strip()

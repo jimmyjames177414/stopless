@@ -11,7 +11,7 @@
    "temperature": 0.0
   },
   "real_model": false,
-  "recorded_at": "2026-09-02T21:03:30Z",
+  "recorded_at": "2026-09-02T21:22:01Z",
   "recorded_by": "examples/negation_qa/build_corpus.py (stopless 0.1.0)"
  },
  "entries": {

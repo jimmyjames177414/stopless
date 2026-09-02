@@ -65,15 +65,18 @@ _TOKEN_PIECE = re.compile(r"\w+|[^\w\s]")
 # Deliberately conservative. Every rule here was checked against the property that
 # `repair(clean_text) == clean_text` (tests/test_ablate.py::test_repair_is_a_noop_on_clean_text).
 # Rules that looked useful but could corrupt undamaged input were dropped rather than
-# tuned: collapsing `::` breaks C++ and Python annotations, deleting `()` breaks a
-# zero-argument call, deleting `""` breaks an empty string literal. Repairing damage is
-# not worth introducing it.
+# tuned:
+#   * a blanket `[ \t]{2,}` -> " " collapse re-indents every code block in the prompt and
+#     eats the two spaces PEP 8 wants before an inline comment. Separator whitespace is
+#     absorbed at the cut site instead (see `_absorb_separator`), which is where the damage
+#     actually is, so the global collapse buys nothing and costs a lot;
+#   * collapsing `::` breaks C++ and Python annotations;
+#   * deleting `()` breaks a zero-argument call, and `""` an empty string literal;
+#   * stripping a space after an opening bracket rewrites `foo( a )`, which is a style, not
+#     damage.
 _REPAIRS: tuple[tuple[re.Pattern[str], str], ...] = (
-    # Horizontal whitespace only — never merge lines the author separated.
-    (re.compile(r"[ \t]{2,}"), " "),
-    # Space before closing punctuation, and after an opening bracket.
-    (re.compile(r"[ \t]+([,.;:!?)\]}])"), r"\1"),
-    (re.compile(r"([(\[{])[ \t]+"), r"\1"),
+    # Space before sentence punctuation. Closing brackets are excluded on purpose.
+    (re.compile(r"[ \t]+([,.;:!?])"), r"\1"),
     # Punctuation left doubled up by a deletion: ", ." -> "."   ",," -> ","
     (re.compile(r",[ \t]*([,;:.!?])"), r"\1"),
     # A comma stranded straight after other punctuation: "Question:, is ..." -> "Question: is ..."
@@ -127,6 +130,35 @@ def repair_would_alter(text: str) -> bool:
     accepting the asymmetry.
     """
     return repair(text) != text
+
+
+_LEADING_HSPACE = re.compile(r"[ \t]*")
+_TRAILING_HSPACE = re.compile(r"[ \t]*\Z")
+
+
+def _absorb_separator(source: str, span: Span) -> tuple[int, int]:
+    """Widen a deletion to swallow one adjacent run of horizontal whitespace.
+
+    Removing a word from "Do not stop" without this leaves "Do  stop"; removing the first
+    word of a line leaves " the file". The fix belongs at the cut, not in a global
+    whitespace collapse — a global collapse cannot tell a separator it created from
+    indentation the author wrote, and gets code blocks wrong every time.
+
+    The run to the right is preferred, so "Do not stop" becomes "Do stop". If there is
+    nothing to the right (the word is followed by punctuation or a newline) the run to the
+    left is taken instead, so "Stop actually." becomes "Stop.".
+    """
+    start, end = span.start, span.end
+    right = _LEADING_HSPACE.match(source, end)
+    right_end = right.end() if right else end
+    if right_end > end:
+        return start, right_end
+
+    left = _TRAILING_HSPACE.search(source, 0, start)
+    left_start = left.start() if left else start
+    if left_start < start:
+        return left_start, end
+    return start, end
 
 
 def _mask_for(span_text: str, mask_token: str) -> str:
@@ -232,10 +264,15 @@ def ablate(
     pieces: list[str] = []
     cursor = 0
     for span in ordered:
-        pieces.append(source[cursor : span.start])
         if mode == "mask":
+            # Mask holds the text's shape, so no separator is absorbed.
+            pieces.append(source[cursor : span.start])
             pieces.append(_mask_for(source[span.start : span.end], mask_token))
-        cursor = span.end
+            cursor = span.end
+            continue
+        start, end = _absorb_separator(source, span)
+        pieces.append(source[cursor : max(cursor, start)])
+        cursor = max(cursor, end)
     pieces.append(source[cursor:])
     raw = "".join(pieces)
     repaired = repair(raw)
