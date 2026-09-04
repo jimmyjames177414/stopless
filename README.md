@@ -7,34 +7,26 @@
 **Measure which parts of a prompt your model actually needs, by deleting them and scoring what breaks.**
 
 [![CI](https://github.com/jimmyjames177414/stopless/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmyjames177414/stopless/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/stopless.svg)](https://pypi.org/project/stopless/)
-[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://pypi.org/project/stopless/)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 </div>
 
-In 2020 I compiled one of the most-copied "complete English stopword lists" on GitHub —
-11,017 characters of words to throw away, posted as
-[a comment](https://gist.github.com/sebleier/554280?permalink_comment_id=3126707) on a
-stopwords gist that has drawn 64 forks and 78 comments since 2010. It has been cited in
-published research. **Stopless is me asking whether that list was ever a good idea for LLMs,
-and measuring the answer.**
+In 2020 I compiled one of the most-copied "complete English stopword lists" on GitHub: 11,017
+characters of words to throw away, posted as
+[a comment](https://gist.github.com/sebleier/554280?permalink_comment_id=3126707) on a stopwords
+gist that has drawn 64 forks and 78 comments since 2010, and cited in published research since.
+Lists like that delete `not`, `no`, `without`, `unless` and `except` first — plausibly the
+highest-leverage tokens in the whole prompt. **Stopless is me asking whether that list was ever a
+good idea for an LLM, and measuring the answer.**
 
-Stopword lists are a 1950s answer to "which words don't matter?" — fixed, hand-made, and
-model-agnostic. Modern prompt engineering inherited the instinct (trim the filler, shorten
-the prompt) without ever measuring it. Worse, the classical lists throw away `not`,
-`without`, `unless`, `except` and `only` first — plausibly the highest-leverage tokens in
-the whole prompt. Stopless calls those **anti-stopwords**, and finding them is an
-intersection you can compute: elements whose removal measurably hurts, *and* which a
-classical stopword list would have deleted on sight.
-
----
+Stopless calls a word that a classical list would delete but that your model measurably needs an
+**anti-stopword**, and finding them is an intersection you can compute: elements whose removal
+demonstrably hurts, *and* which a named stopword list would have thrown away on sight.
 
 ## Show me it working
 
-No API key and no network — the demo replays recorded responses. Runs from a fresh clone:
-
-<img src="https://raw.githubusercontent.com/jimmyjames177414/stopless/main/docs/demo.png" alt="stopless finding anti-stopwords" width="100%">
+No API key and no network — the demo replays recorded responses, and runs from a fresh clone:
 
 ```bash
 git clone https://github.com/jimmyjames177414/stopless && cd stopless
@@ -44,6 +36,8 @@ uv run stopless analyze examples/negation_qa/prompts.jsonl \
   --words "not,without,no,never,only,please,actually,generally" \
   --classes article --repeats 5
 ```
+
+<img src="https://raw.githubusercontent.com/jimmyjames177414/stopless/main/docs/demo.png" alt="stopless finding anti-stopwords" width="100%">
 
 > ### ⚠️ Everything in this block is synthetic
 >
@@ -84,6 +78,10 @@ LOW INFORMATION  (small effect, bounded)
   anti-stopword band = must-keep ∩ en_nltk (179 words) · prompt tokens 83,645 (estimated)
   replayed from cassette.json (recorded by examples/negation_qa/build_corpus.py (stopless 0.1.0); responses came from a synthetic/mock provider)
 ```
+
+The call count is a cold cache. Run it a second time and the last block reads `0 model
+calls`, because responses are cached under `~/.cache/stopless/`; the bands, effects and
+intervals are unchanged.
 
 Four things in that table are worth pointing at.
 
@@ -184,20 +182,20 @@ uv run stopless power --items 120 --repeats 5 --baseline 0.975
 Telling you up front that 20 items cannot detect a 2% effect is more useful than any single
 measurement.
 
----
-
 ## Install
 
+Nothing here is published to a package index. Run it straight from the repository:
+
 ```bash
-uvx stopless --help          # zero install
-pipx run stopless --help
-pip install stopless
+uvx --from git+https://github.com/jimmyjames177414/stopless stopless --help
 ```
 
-Python 3.10+. One runtime dependency (`PyYAML`), because `uvx stopless` should start fast.
+Python 3.10+, and one runtime dependency (`PyYAML`) so that a cold start stays fast.
 
-The demo commands above use `uv run` from a clone, because they need the `examples/` files
-anyway. Once installed, `stopless` is on your path and the `uv run` prefix is unnecessary.
+**Everywhere below, `stopless …` means either of two things that work:** the
+`uvx --from git+https://github.com/jimmyjames177414/stopless stopless …` form above, or
+`uv run stopless …` inside a clone. The demo commands are written the second way because they
+read files from `examples/`, which ships in the source tree rather than the wheel.
 
 ## Run it against a real model, in two commands
 
@@ -391,6 +389,16 @@ Stopless writes [CXS v0.1](schemas/README.md) — a *file format*, not a library
 sibling project and no sibling project imports it. `tests/test_cxs_conformance.py` validates
 real output from a real run against the vendored schemas, because a schema nobody validates
 against is a wish.
+
+## Read next
+
+- [NOVELTY.md](NOVELTY.md) — what is and is not new here, sourced, including the claims this
+  project may not make.
+- [`docs/ablation.md`](docs/ablation.md) — how deletion and masking repair the text afterwards.
+- [`docs/selectors.md`](docs/selectors.md) — lexical, class and structural selectors.
+- [`docs/classification.md`](docs/classification.md) — the band rules in full.
+- [`docs/statistics.md`](docs/statistics.md) — bootstrap, permutation, Holm, MDE.
+- [`docs/instruction-files.md`](docs/instruction-files.md) — ablating a `CLAUDE.md` / `AGENTS.md`.
 
 ## Licence
 
