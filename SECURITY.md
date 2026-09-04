@@ -6,7 +6,7 @@ Please use GitHub's **private vulnerability reporting** on this repository
 (Security → Report a vulnerability). That opens a private thread rather than a public issue.
 
 If private reporting is unavailable to you, open a public issue with the word `SECURITY` in
-the title and **no exploit details** — just enough for a maintainer to get in touch.
+the title and **no exploit details**, just enough for a maintainer to get in touch.
 
 Expect a first response within a week. This is a small project maintained in spare time;
 there is no paid on-call and it would be dishonest to promise an SLA.
@@ -50,7 +50,7 @@ This is the only code-execution path in Stopless, and it is deliberately narrow:
   is no shell interpolation of the model's response.
 - It runs with a timeout (30s by default).
 
-Model output still reaches your script on stdin, so treat it as untrusted input — a model can
+Model output still reaches your script on stdin, so treat it as untrusted input: a model can
 be induced to emit whatever an attacker put in your corpus.
 
 ## Reviewing a corpus before you run it
@@ -61,5 +61,5 @@ call count first, and `--max-calls N` as a hard stop.
 
 Lexical-class YAML files contain regexes, which are compiled and matched against your
 prompts. A hostile regex can be made to backtrack pathologically. Stopless does not sandbox
-or time-limit regex matching, so review class files from untrusted sources — the same
+or time-limit regex matching, so review class files from untrusted sources, for the same
 caution you would apply to any regex you did not write.

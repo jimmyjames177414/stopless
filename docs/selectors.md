@@ -3,7 +3,7 @@
 A **selector** finds spans of text. An **element** is one addressable thing Stopless can
 ablate, and maps one-to-one onto a CXS `Intervention`. Three kinds ship in v0.1.
 
-## `lexical:<word>` — one word or phrase, every occurrence
+## `lexical:<word>`: one word or phrase, every occurrence
 
 ```bash
 stopless analyze prompts.jsonl --words "not,without,as far as I know"
@@ -20,7 +20,7 @@ stopless analyze prompts.jsonl --words "not,without,as far as I know"
   `as far as I know` still matches across a line break.
 - **Literal.** `c++` matches `c++`; regex metacharacters are escaped.
 
-## `class:<name>` — a lexical class
+## `class:<name>`: a lexical class
 
 Eight classes ship in `data/lexical_classes/`: `negation`, `exception`, `hedging`,
 `politeness`, `filler`, `temporal`, `modal`, `article`.
@@ -32,7 +32,7 @@ stopless analyze prompts.jsonl --classes negation,filler
 **`--classes` expands a class into one element per member.** Measuring `negation` as a single
 blob tells you the class matters; it does not tell you that `not` carries almost all of it,
 and an anti-stopword finding is a statement about a *word*. Add `--class-aggregate` to also
-measure the whole class as one intervention — the "what does removing all negation cost me?"
+measure the whole class as one intervention, the "what does removing all negation cost me?"
 question.
 
 The class files are **data, not code**, and live outside `src/` deliberately. See
@@ -48,7 +48,7 @@ across classes is the point: `exception` collects scope and exclusivity markers,
 that carve a hole in a rule, and `filler` collects discourse particles. Conflating them would
 hide the effect the project exists to surface.
 
-## `structural:<unit>[<index>]` — by document structure
+## `structural:<unit>[<index>]`: by document structure
 
 Eight units: `sentence`, `paragraph`, `line`, `bullet`, `heading`, `section`, `example`,
 `constraint`. Element `structural:line[3]` is the fourth line in document order.
@@ -106,7 +106,7 @@ of a previous run should not mean re-deriving them by hand.
 
 - **No automatic discovery.** v0.1 ablates elements you declare. N-gram mining to *propose*
   elements is on the `help-wanted` list.
-- **No syntactic selectors** — no "every prepositional phrase", no dependency-tree units.
+- **No syntactic selectors**: no "every prepositional phrase", no dependency-tree units.
   That needs a parser and a parser dependency, and neither has earned its place yet.
 - **No `removable: false` marking.** CXS's `ContextUnit` supports pinning a unit that must
   never be deleted (the user's actual question, say). Stopless v0.1 ablates spans rather than

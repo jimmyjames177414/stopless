@@ -2,7 +2,7 @@
 
 Deleting a word leaves wreckage. Double spaces, a comma with nothing before it, a sentence
 starting in lower case, a bullet with no text. A model handed that text is being asked a
-different question — *"can you cope with malformed input?"* — and not the one Stopless means
+different question, *"can you cope with malformed input?"*, and not the one Stopless means
 to ask, which is *"do you need this word?"*
 
 Every effect measured on unrepaired text is contaminated by the malformation. So repair is
@@ -15,7 +15,7 @@ not cosmetic; it is what makes the measurement mean what it says.
    followed by punctuation or a newline, so `Stop actually.` → `Stop.`
 
    This is done at the cut, not by a global whitespace collapse, because a global collapse
-   cannot tell a separator it created from indentation the author wrote — and gets code blocks
+   cannot tell a separator it created from indentation the author wrote, and gets code blocks
    wrong every time.
 
 2. **Sentence-initial capitals are promoted.** If the deleted span started a sentence *and*
@@ -53,7 +53,7 @@ The governing property is that **`repair(clean_text) == clean_text`**, checked b
 C++ samples.
 
 That property matters because **only the ablated arm is repaired.** The control arm is passed
-through byte-identical — repairing it too would mean the two arms differ by more than the
+through byte-identical, since repairing it too would mean the two arms differ by more than the
 deletion. So if repair is *not* a no-op on a prompt, the arms differ in layout as well as
 content, and the effect on that item is contaminated. `repair_would_alter()` detects exactly
 that, and the runner emits a warning naming the item instead of silently accepting it.
@@ -70,8 +70,8 @@ word) instead of deleting:
 stopless analyze prompts.jsonl --ablation-mode mask --mask-token "____"
 ```
 
-This holds **word count** constant. It does not hold token count constant — one mask token
-stands in for a word however long that word was — and it certainly does not hold attention
+This holds **word count** constant. It does not hold token count constant: one mask token
+stands in for a word however long that word was. It certainly does not hold attention
 mass constant. It is a partial control, and calling it anything more would be dishonest.
 
 What Stopless does instead of claiming a fix:
@@ -103,7 +103,7 @@ tokens` rather than a call count of zero beside a six-figure token figure. Arms 
 the control response, and requests served from cache, cost nothing and are counted as
 nothing.
 
-`stopless --dry-run` answers the other question — what a *cold* run would send. It counts
+`stopless --dry-run` answers the other question: what a *cold* run would send. It counts
 **distinct** requests, because two arms that produce identical prompt text are paid for once
 when the cache is on. Passing `--no-cache` re-sends those, so an uncached run legitimately
 makes more calls than the dry run predicted.

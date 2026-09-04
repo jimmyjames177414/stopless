@@ -1,6 +1,6 @@
 # Contributing to Stopless
 
-Thanks for looking. This project is small and the bar for a useful contribution is low —
+Thanks for looking. This project is small and the bar for a useful contribution is low:
 the single most valuable thing you can add is a **word list**, and that is a one-file change
 in YAML.
 
@@ -13,7 +13,7 @@ a class, a word, or a language should never require reading Python.
 name: causal
 description: Words that assert a causal relation between two claims.
 notes: |
-  Optional. Explain any judgement calls — which words you left out and why is the most
+  Optional. Explain any judgement calls: which words you left out and why is the most
   useful thing in a class file.
 words:
   - because
@@ -36,7 +36,7 @@ Rules:
 - **Quote anything YAML might read as a boolean.** `no`, `yes`, `on`, `off`, `y` and `n` all
   parse as booleans in YAML 1.1. `"no"` is a negation word this project cares about a great
   deal, so it must be quoted. You will get an error naming the fix if you forget.
-- Duplicates within a class are rejected. Across classes they are fine — `only` is a scope
+- Duplicates within a class are rejected. Across classes they are fine: `only` is a scope
   word and `just` is a filler word, and keeping them apart is the point.
 
 Then add a line to `tests/test_selectors.py::TestLexicalClasses` if your class has an
@@ -57,7 +57,7 @@ command in that README**, so the next person does not have to trust a transcript
 ## Other good first issues
 
 - Improve punctuation repair for a specific edge case in `src/stopless/ablate.py`. Add the
-  case to `tests/test_ablate.py` first — and check it against
+  case to `tests/test_ablate.py` first, and check it against
   `test_repair_is_a_noop_on_clean_text`, which is the property any new rule must not break.
 - Add a scorer in `src/stopless/scorers/`. Version it (`mything:v1`).
 - Improve a structural selector's heuristic in `src/stopless/selectors/structural.py`.
@@ -70,7 +70,7 @@ Tracked as `help-wanted`:
   judge is itself sensitive to the words being ablated, so a naive judged ablation measures
   the judge and the subject at the same time. It needs its own control arm and a design
   argument, which is why v0.1 does not ship one.
-- **Automatic element discovery** — n-gram mining to propose elements rather than requiring
+- **Automatic element discovery**: n-gram mining to propose elements rather than requiring
   them to be declared.
 - **Interaction effects.** Removing `not` and `without` together is not the sum of their
   separate effects, and v0.1 does not measure that.
@@ -106,7 +106,7 @@ credibility rests on.
 a command in that same file, or explicitly labelled synthetic or illustrative.
 
 **Statistics changes need a hand-computable test.** `tests/test_stats.py` checks against
-worked examples — Holm on a four-value case, the exact permutation p-value for n=3, the a
+worked examples: Holm on a four-value case, the exact permutation p-value for n=3, the a
 priori MDE arithmetic spelled out line by line. A statistics bug produces a plausible number
 that is wrong, which is worse than an obviously broken one, so please do not add a test that
 asserts the implementation agrees with itself.
@@ -122,7 +122,7 @@ would make the methodology harder to read.
 
 Very welcome, and please include the `signal-map.json`. It records the model, the corpus
 hash, the scorer, N, repeats, the ablation mode, the reference stopword list, and the
-caveats — everything needed to know what the number means. A screenshot of the terminal map
+caveats, everything needed to know what the number means. A screenshot of the terminal map
 without it is not enough to act on.
 
 ## Code of conduct

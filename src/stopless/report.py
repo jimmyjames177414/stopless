@@ -531,7 +531,7 @@ def render_power(
 
     lines = [
         "",
-        paint.heading("  POWER — what a run this size could detect"),
+        paint.heading("  POWER: what a run this size could detect"),
         "",
         f"  items                 {n_items}",
         f"  repeats per arm       {repeats}",

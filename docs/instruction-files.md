@@ -8,7 +8,7 @@ stopless instructions AGENTS.md --suite tasks.jsonl \
 
 You have a 400-line `CLAUDE.md` and no idea which lines earn their tokens. Every tool that
 offers to help is **heuristic**: it counts lines, spots duplication, suggests progressive
-disclosure. One popular one explicitly targets *zero information loss* — the exact opposite of
+disclosure. One popular one explicitly targets *zero information loss*, the exact opposite of
 asking whether the information did anything.
 
 Stopless deletes a line, re-runs the agent against a real task suite, and scores the result.
@@ -22,7 +22,7 @@ selectors and the same runner that ablate words.
 | What is ablated | each item's prompt | the instruction file, used as the system prompt |
 | Per-item variation | the ablated text differs per item | the ablated text is the *same* for every item |
 | Element identity | `structural:line[3]` means a different line per item | `structural:line[3]` means one specific line |
-| Default elements | none — you pass `--words` / `--classes` | every line, bullet, heading and section |
+| Default elements | none, you pass `--words` / `--classes` | every line, bullet, heading and section |
 
 That second row is why the feature works. Because the ablated document is shared across the
 suite, aggregating `structural:line[3]` over 40 tasks is measuring one thing 40 times.
@@ -39,7 +39,7 @@ Two things decide whether the run tells you anything:
 
 **The scorer has to be sensitive to what the instructions control.** If a line says "answer in
 lowercase" and your scorer is case-insensitive `contains`, deleting that line will correctly
-measure as free — because for your scorer it *is* free. Use `exact_match` when format matters,
+measure as free, because for your scorer it *is* free. Use `exact_match` when format matters,
 `json_field` when structure matters, `script` when correctness is complicated.
 
 **The suite has to exercise the instructions.** A rule about handling negation is unmeasurable
@@ -49,7 +49,7 @@ handle.
 
 ## Reading the output
 
-From the bundled synthetic demo (`examples/instruction_ablation/`, a toy model — see the
+From the bundled synthetic demo (`examples/instruction_ablation/`, a toy model, see the
 example's README):
 
 ```
@@ -62,13 +62,13 @@ MUST KEEP
 ```
 
 - **`section[0]` is the H1**, so its section is the whole file. Deleting everything costs 97
-  points, which **bounds what the file is worth in total** — a useful sanity anchor. If your
+  points, which **bounds what the file is worth in total**, a useful sanity anchor. If your
   whole-file effect is small, the file is not doing much.
 - **`section[1]` costs the same as the two bullets inside it**, so the section's value is
   entirely those two lines and the rest of it is packaging.
 - **The token delta is on every row.** `section[1]` buys its 97 points for 47 tokens;
   `section[0]` buys the same 97 points for 177. That is the trade the whole exercise is for.
-- **Everything in the `## Tone` section landed in `task-dependent`** at this N — not proven
+- **Everything in the `## Tone` section landed in `task-dependent`** at this N, not proven
   worthless, but not earning its place either.
 
 ## Cost
@@ -90,7 +90,7 @@ Ways to make it affordable:
 - **`--items N`** to prototype on a slice of the suite.
 - **A local model.** Ollama makes the whole thing free, and deletability is a property of the
   model, so measure the model you actually ship.
-- **The cache.** Re-running with a different scorer costs nothing — outcomes are stored
+- **The cache.** Re-running with a different scorer costs nothing: outcomes are stored
   separately from trials precisely so a run can be re-scored.
 
 ## Honest caveats specific to this mode
@@ -102,7 +102,7 @@ Ways to make it affordable:
   is printed for exactly this reason. `--ablation-mode mask` partly controls for it.
 - **`section` and `line` overlap.** They are deduplicated when their spans are identical, but a
   section's effect and its constituent lines' effects are not independent tests, and Holm
-  treats them as if they were — which is conservative, not wrong, but worth knowing.
+  treats them as if they were, which is conservative, not wrong, but worth knowing.
 - **A result is about one model.** A line that a small local model needs may be redundant for a
   larger one. That is a genuinely interesting question and Stopless v0.1 will not answer it for
   you: cross-model comparison is on the `help-wanted` list.

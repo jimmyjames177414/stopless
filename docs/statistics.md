@@ -10,7 +10,7 @@ rules*, and they exist because a deletion-effect number without them is not a fi
 
 **Effect = `ablated − control`, in percentage points.** Negative means removal hurt.
 
-That reads the way people speak — "removing `not` cost 18 points" — and it matches the bands,
+That reads the way people speak, "removing `not` cost 18 points", and it matches the bands,
 where `must-keep` is a confidence interval entirely below −3pp.
 
 ## 1. There is always a control arm
@@ -21,7 +21,7 @@ constructible.
 
 The control is the unmodified prompt. It is never passed through the repair pass, because
 repairing it would mean the two arms differ by more than the deletion. If a prompt is
-formatted such that repair *would* alter it, the runner warns — see `docs/ablation.md`.
+formatted such that repair *would* alter it, the runner warns; see `docs/ablation.md`.
 
 ## 2. Every effect has an interval
 
@@ -42,7 +42,7 @@ from a known normal and confirms it recovers the true mean with roughly the righ
 ### Degenerate intervals
 
 If every paired difference is identical, the bootstrap returns a zero-width interval. That is
-honest — the resample genuinely had nothing to vary — but it must not be read as certainty.
+honest, since the resample genuinely had nothing to vary, but it must not be read as certainty.
 See `docs/classification.md`.
 
 ## 3. Pairing is by item
@@ -59,7 +59,7 @@ a tenth of its real effect and get called `low-information`.
 
 So `--scope affected` (the default) pairs only over items where the element actually occurs,
 and the reported `n` is that count. `--scope all` keeps the whole corpus, which is the right
-choice when the question is "what does this rule cost me across everything I send?" — and in
+choice when the question is "what does this rule cost me across everything I send?", and in
 that mode, items where the ablation changed nothing contribute a difference of exactly zero
 by construction. The report states which mode ran.
 
@@ -67,7 +67,7 @@ by construction. The report states which mode ran.
 
 `n_items` and `repeats` appear next to every number, in the terminal map, in `report.md` and
 in `signal-map.json`. `n_items` is the number of *paired observations that entered the
-statistic*, which under the default scope is the number of items containing the element — not
+statistic*, which under the default scope is the number of items containing the element, not
 the corpus size.
 
 ## 5. There is a minimum detectable effect
@@ -88,8 +88,8 @@ power calculation is only as good as its assumptions, so here they are:
 
 - per-item scores are Bernoulli with mean `baseline`, variance `p(1−p)`;
 - `repeats` independent repeats per arm reduce that variance by `1/repeats`;
-- the two arms are correlated within an item by `rho` — the same item tends to be easy or hard
-  in both — giving `Var(difference) = 2·p(1−p)·(1−rho)/repeats`;
+- the two arms are correlated within an item by `rho`, since the same item tends to be easy or hard
+  in both, giving `Var(difference) = 2·p(1−p)·(1−rho)/repeats`;
 - the test is two-sided at `alpha` with the stated `power`.
 
 `rho = 0.5` is a deliberately middling default. **Raising it shrinks the MDE, so it is the

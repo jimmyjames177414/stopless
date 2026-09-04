@@ -6,7 +6,7 @@ the reasoning behind that; `src/stopless/classify.py` is the implementation and
 
 ## The cascade
 
-Evaluated in order. It is a total function — every interval gets exactly one band.
+Evaluated in order. It is a total function: every interval gets exactly one band.
 
 | # | Rule | Band |
 |---|---|---|
@@ -18,7 +18,7 @@ Evaluated in order. It is a total function — every interval gets exactly one b
 
 Thresholds are `--safe-pp` (default 1.0) and `--material-pp` (default 3.0). `--wide-pp`
 (default 6.0) only chooses the wording of the advice printed under a `task-dependent`
-result — "widen the run" versus "the sign is not settled" — and never assigns a band.
+result, "widen the run" versus "the sign is not settled", and never assigns a band.
 
 ## Why the interval and not the point estimate
 
@@ -56,7 +56,7 @@ including the end-to-end planted-ground-truth test.
 
 A percentile bootstrap over four items that all scored identically returns `[0.0, 0.0]`. Read
 literally, that is a zero-width interval inside ±1pp, and the element would be certified
-`safe-to-remove` on four observations — the exact overconfidence this module exists to
+`safe-to-remove` on four observations, the exact overconfidence this module exists to
 prevent.
 
 **A zero-width interval does not mean zero uncertainty. It means the resample had nothing to
@@ -92,7 +92,7 @@ classical stopword lists throw away first are often the ones that matter most.*
 
 Which means it depends entirely on **which list**. The bundled `en_nltk` (179 words) contains
 `not`, `no`, `nor`, `only`, `before`, `after`, `until` and `while`. It does **not** contain
-`without`, `unless`, `except`, `never`, `neither` or `cannot` — so those can only ever reach
+`without`, `unless`, `except`, `never`, `neither` or `cannot`, so those can only ever reach
 `must-keep`, however badly their removal hurts, from an identical measurement. Larger lists
 (scikit-learn's 318-word set, stopwords-iso) do contain them.
 
@@ -104,12 +104,12 @@ interpretable.
 Being on the list never *creates* an effect: a stopword whose removal costs nothing is
 `safe-to-remove`, not an anti-stopword.
 
-## `removal-helps` — the sixth band
+## `removal-helps`: the sixth band
 
 The project plan specified five bands. A sixth was added, because with five the cascade is not
 a total function: an interval of `[+3.5, +5.0]` matches none of them.
 
-It also happens to be the most actionable thing `stopless instructions` can tell you — a line
+It also happens to be the most actionable thing `stopless instructions` can tell you: a line
 in your instruction file that is not merely inert but is actively costing you accuracy. Treat
 a single `removal-helps` result with suspicion (check the scorer before believing it), but a
 consistent one across repeats is a finding.

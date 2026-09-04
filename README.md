@@ -16,17 +16,17 @@ In 2020 I compiled one of the most-copied "complete English stopword lists" on G
 characters of words to throw away, posted as
 [a comment](https://gist.github.com/sebleier/554280?permalink_comment_id=3126707) on a stopwords
 gist that has drawn 64 forks and 78 comments since 2010, and cited in published research since.
-Lists like that delete `not`, `no`, `without`, `unless` and `except` first — plausibly the
-highest-leverage tokens in the whole prompt. **Stopless is me asking whether that list was ever a
-good idea for an LLM, and measuring the answer.**
+Lists like that delete `not`, `no`, `without`, `unless` and `except` first. Plausibly the
+highest-leverage tokens in the whole prompt. Stopless is me asking whether that list was ever a
+good idea for an LLM, and measuring the answer.
 
 Stopless calls a word that a classical list would delete but that your model measurably needs an
-**anti-stopword**, and finding them is an intersection you can compute: elements whose removal
+**anti-stopword**. Finding them is an intersection you can compute: elements whose removal
 demonstrably hurts, *and* which a named stopword list would have thrown away on sight.
 
 ## Show me it working
 
-No API key and no network — the demo replays recorded responses, and runs from a fresh clone:
+No API key and no network. The demo replays recorded responses, and runs from a fresh clone:
 
 ```bash
 git clone https://github.com/jimmyjames177414/stopless && cd stopless
@@ -43,8 +43,8 @@ uv run stopless analyze examples/negation_qa/prompts.jsonl \
 >
 > The corpus is 120 invented yes/no questions about invented nouns
 > (`examples/negation_qa/build_corpus.py` generates it). The responses were recorded from
-> Stopless's own bundled `MockProvider` — **a deterministic toy model, not a language
-> model.** The effect sizes are large because that toy model is negation-sensitive by
+> Stopless's own bundled `MockProvider`: a deterministic toy model, not a language
+> model. The effect sizes are large because that toy model is negation-sensitive by
 > construction. This output demonstrates that the measurement pipeline works end to end.
 > **It says nothing whatsoever about how any real model behaves.**
 
@@ -86,7 +86,7 @@ intervals are unchanged.
 Four things in that table are worth pointing at.
 
 **`not` and `no` are anti-stopwords; `without` and `never` are not.** The measurement is
-identical — all four are catastrophic to remove. The difference is that `not` and `no` are on
+identical: all four are catastrophic to remove. The difference is that `not` and `no` are on
 NLTK's English stopword list and `without` and `never` are not, so only the first pair can
 reach the `anti-stopword` band at all. The band is an *intersection with a named list*, and
 the report names it. A larger list (scikit-learn's 318-word set, stopwords-iso) would move
@@ -158,7 +158,7 @@ uv run stopless power --items 120 --repeats 5 --baseline 0.975
 ```
 
 ```
-  POWER — what a run this size could detect
+  POWER: what a run this size could detect
 
   items                 120
   repeats per arm       5
@@ -192,17 +192,17 @@ uvx --from git+https://github.com/jimmyjames177414/stopless stopless --help
 
 Python 3.10+, and one runtime dependency (`PyYAML`) so that a cold start stays fast.
 
-**Everywhere below, `stopless …` means either of two things that work:** the
+Everywhere below, `stopless …` means either of two things that work: the
 `uvx --from git+https://github.com/jimmyjames177414/stopless stopless …` form above, or
 `uv run stopless …` inside a clone. The demo commands are written the second way because they
 read files from `examples/`, which ships in the source tree rather than the wheel.
 
 ## Run it against a real model, in two commands
 
-Any OpenAI-compatible `/v1/chat/completions` endpoint works — Ollama, vLLM, LM Studio,
-llama.cpp's server, OpenRouter, Together, Groq, DeepSeek, OpenAI. Provider selection is a
-URL, never a code change, and a contributor with Ollama and no credit card can run
-everything in this repo.
+Any OpenAI-compatible `/v1/chat/completions` endpoint works: Ollama, vLLM, LM Studio,
+llama.cpp's server, OpenRouter, Together, Groq, DeepSeek, OpenAI. Provider selection is a URL,
+never a code change. A contributor with Ollama and no credit card can run everything in this
+repo.
 
 ```bash
 ollama pull qwen3:8b
@@ -219,7 +219,7 @@ Your corpus is JSONL, one object per line:
 {"id": "qa.0001", "prompt": "…", "expected": "no"}
 ```
 
-Always dry-run first — it prints the exact number of model calls and an estimated token
+Always dry-run first. It prints the exact number of model calls and an estimated token
 count before anything is sent:
 
 ```bash
@@ -249,8 +249,8 @@ by `--max-calls` or a crash produces no results directory, though its responses 
 cache so re-running does not pay for them twice.
 
 `signal-map.json` is the point. It is a committable, diffable statement of *for this model,
-on this task, these elements are safe to delete and these will bite you* — and it carries
-its own caveats, so it cannot be quoted without them. Diff it across model releases.
+on this task, these elements are safe to delete and these will bite you*. It carries its own
+caveats, so it cannot be quoted without them. Diff it across model releases.
 
 `stopless report results/<id>/` re-renders any finished run without calling anything.
 
@@ -258,7 +258,7 @@ its own caveats, so it cannot be quoted without them. Diff it across model relea
 
 1. **Select.** An element is a word (`lexical:not`), a lexical class expanded into its
    members (`--classes negation`), or a structural unit (`structural:line[3]`).
-2. **Ablate.** Delete it from every prompt, then repair the damage — whitespace, orphaned
+2. **Ablate.** Delete it from every prompt, then repair the damage: whitespace, orphaned
    punctuation, sentence-initial capitals. Unrepaired text measures *"can the model cope
    with malformed input?"*, which is a different question. `--ablation-mode mask` swaps in
    a neutral placeholder instead, to partly control for length.
@@ -266,10 +266,10 @@ its own caveats, so it cannot be quoted without them. Diff it across model relea
    budgeted.
 4. **Score.** `exact_match`, `contains`, `numeric_tolerance`, `json_field`, `regex`, or your
    own `script`.
-5. **Measure.** Paired difference per item, 95% percentile bootstrap **resampling items**,
+5. **Measure.** Paired difference per item, 95% percentile bootstrap resampling items,
    sign-flip permutation p-values, Holm correction, and an MDE so a null result is
    interpretable.
-6. **Classify** — from the interval, never the point estimate.
+6. **Classify.** From the interval, never the point estimate.
 
 ### The bands
 
@@ -277,15 +277,15 @@ its own caveats, so it cannot be quoted without them. Diff it across model relea
 |---|---|
 | `safe-to-remove` | the whole interval sits inside ±1pp |
 | `low-information` | the whole interval sits inside ±3pp, but is wider than ±1pp |
-| `task-dependent` | the interval spans both "matters" and "does not matter" — the run cannot say |
+| `task-dependent` | the interval spans both "matters" and "does not matter", so the run cannot say |
 | `must-keep` | the whole interval sits below −3pp: removal measurably hurts |
 | `anti-stopword` | `must-keep` **and** the element is on the reference stopword list |
 | `removal-helps` | the whole interval sits above +3pp: the model did better without it |
 
-**A band is never assigned from a point estimate.** That is enforced by the type system —
-the classifier accepts an object that cannot be constructed without both interval bounds —
-and by a test that hands it a −18pp midpoint inside a `[-40, +4]` interval and asserts the
-answer is `task-dependent`, not `must-keep`.
+**A band is never assigned from a point estimate.** The type system enforces it: the
+classifier accepts an object that cannot be constructed without both interval bounds. So does a
+test that hands it a −18pp midpoint inside a `[-40, +4]` interval and asserts the answer is
+`task-dependent`, not `must-keep`.
 
 A zero-width bootstrap interval gets special treatment. Four items that all scored
 identically produce `[0.0, 0.0]`, which read literally would certify `safe-to-remove` on four
@@ -303,8 +303,8 @@ Stopless is not the first tool to ablate parts of a prompt, and it does not clai
 | **Selective Context** | proxy: self-information | compress |
 | **TokenSHAP**, **AttriBoT** | token-level attribution against model output or generation probability | explain a generation |
 | [**LLM-Microscope**](https://arxiv.org/abs/2502.15007) | removes punctuation, stopwords and articles; reports the effect on MMLU and BABILong | a research finding |
-| NLTK / spaCy / scikit-learn / [stopwords-iso](https://github.com/stopwords-iso/stopwords-iso) | none — fixed, hand-made, model-agnostic | IR term filtering |
-| **Stopless** | real ablation, scored on **task outcome**, aggregated over a **corpus** | a reusable per-model, per-task element vocabulary, and anti-stopword discovery |
+| NLTK / spaCy / scikit-learn / [stopwords-iso](https://github.com/stopwords-iso/stopwords-iso) | none: fixed, hand-made, model-agnostic | IR term filtering |
+| **Stopless** | real ablation, scored on task outcome, aggregated over a corpus | a reusable per-model, per-task element vocabulary, and anti-stopword discovery |
 
 **ContextCite is the closest prior art.** The honest distinction is one of question, not
 technique: ContextCite answers *"which source produced this sentence, for this one query?"*
@@ -320,8 +320,8 @@ model and per task rather than once.
 
 Negation fragility in LLMs is a long-established finding and is not ours. Removing stopwords
 and measuring the effect has been published. What we could not find published is the
-combination: word- and phrase-level ablation scored against a **real task metric**, aggregated
-into a **durable artifact**, and applied to **agent instruction files**. Full sourcing, including
+combination: word- and phrase-level ablation scored against a real task metric, aggregated
+into a durable artifact, and applied to agent instruction files. Full sourcing, including
 the claims we are forbidden from making, is in [NOVELTY.md](NOVELTY.md).
 
 Statistical methodology follows Miller, [*Adding Error Bars to Evals*](https://arxiv.org/abs/2411.00640)
@@ -338,29 +338,29 @@ Statistical methodology follows Miller, [*Adding Error Bars to Evals*](https://a
   effect.
 - **Results do not transfer.** They are specific to one model, one task, one corpus, and one
   scorer. The tool refuses to imply otherwise, and `signal-map.json` records all four.
-- **The demo corpus is synthetic and the demo model is a toy.** Findings about real models
-  require real runs, which cost real money.
+- The demo corpus is synthetic and the demo model is a toy. Findings about real models require
+  real runs, which cost real money.
 - **Scoring is exact-match style.** Open-ended generation needs an LLM judge, which v0.1
-  deliberately does not ship — a judge is itself sensitive to the words being ablated, so a
+  deliberately does not ship. A judge is itself sensitive to the words being ablated, so a
   judged ablation measures the judge and the subject at the same time.
-- **`anti-stopword` depends on which reference list you compare against**, and different
-  published lists disagree about `without`, `except` and `unless`.
+- `anti-stopword` depends on which reference list you compare against, and different published
+  lists disagree about `without`, `except` and `unless`.
 - **The bundled NLTK stopword list was transcribed by hand, not downloaded.**
   [`data/reference_stopwords/README.md`](data/reference_stopwords/README.md) gives you a
   one-line command to diff it against your own copy, and asks you to open an issue if it
   differs.
-- **Structural selectors are regexes, not a parser.** Sentence splitting knows about a dozen
+- Structural selectors are regexes, not a parser. Sentence splitting knows about a dozen
   abbreviations and nothing more.
-- **`stopless power`'s a priori MDE rests on an assumed within-item correlation** (`rho`,
+- `stopless power`'s a priori MDE rests on an assumed within-item correlation (`rho`,
   default 0.5). Raising it shrinks the MDE, so it is the assumption to be sceptical of. The
   observed MDE reported after a run does not depend on it.
 
 ## Not built yet
 
-Open, wanted, and tracked as `help-wanted` issues:
+Wanted, and tracked as `help-wanted` issues:
 
 - an LLM-judge scorer, with the confound controls it needs to mean anything
-- automatic element discovery (n-gram mining) — v0.1 only ablates elements you declare
+- automatic element discovery (n-gram mining): v0.1 only ablates elements you declare
 - interaction effects between elements
 - cross-model consistency reports: *is `not` safe on model A but not on model B?*
 - local HuggingFace model support without an HTTP server
@@ -385,20 +385,20 @@ uv run mypy --strict src/
 
 ## Interoperability
 
-Stopless writes [CXS v0.1](schemas/README.md) — a *file format*, not a library. It imports no
+Stopless writes [CXS v0.1](schemas/README.md), a *file format*, not a library. It imports no
 sibling project and no sibling project imports it. `tests/test_cxs_conformance.py` validates
 real output from a real run against the vendored schemas, because a schema nobody validates
 against is a wish.
 
 ## Read next
 
-- [NOVELTY.md](NOVELTY.md) — what is and is not new here, sourced, including the claims this
+- [NOVELTY.md](NOVELTY.md): what is and is not new here, sourced, including the claims this
   project may not make.
-- [`docs/ablation.md`](docs/ablation.md) — how deletion and masking repair the text afterwards.
-- [`docs/selectors.md`](docs/selectors.md) — lexical, class and structural selectors.
-- [`docs/classification.md`](docs/classification.md) — the band rules in full.
-- [`docs/statistics.md`](docs/statistics.md) — bootstrap, permutation, Holm, MDE.
-- [`docs/instruction-files.md`](docs/instruction-files.md) — ablating a `CLAUDE.md` / `AGENTS.md`.
+- [`docs/ablation.md`](docs/ablation.md): how deletion and masking repair the text afterwards.
+- [`docs/selectors.md`](docs/selectors.md): lexical, class and structural selectors.
+- [`docs/classification.md`](docs/classification.md): the band rules in full.
+- [`docs/statistics.md`](docs/statistics.md): bootstrap, permutation, Holm, MDE.
+- [`docs/instruction-files.md`](docs/instruction-files.md): ablating a `CLAUDE.md` / `AGENTS.md`.
 
 ## Licence
 
