@@ -12,6 +12,10 @@
 
 </div>
 
+https://github.com/user-attachments/assets/fa2522cf-27cf-483d-8563-3b7ae184e225
+
+<p align="center"><sub>83 seconds: a note on the fridge loses its small words and the cat gets dinner. Then my own list of 2020 on trial, for real: 20 notes, Claude Haiku 5.5, 31 December 2026. 18 right as written, 8 with the list cut, 1 with a single small word cut. One small run, each version asked once, and the tool says so. The voices are computer-made.</sub></p>
+
 In 2020 I compiled one of the most-copied "complete English stopword lists" on GitHub: 11,017
 characters of words to throw away, posted as
 [a comment](https://gist.github.com/sebleier/554280?permalink_comment_id=3126707) on a stopwords
