@@ -297,7 +297,7 @@ def render_terminal(report: dict[str, Any], palette: Palette | None = None) -> s
         lines.append(
             paint.yellow(
                 f"  not significant (p Holm, {alpha:g} or more): {', '.join(unproven)}. The band "
-                "comes from the interval alone; on so few items chance is not ruled out."
+                "comes from the interval alone; this p-value does not rule out chance."
             )
         )
 

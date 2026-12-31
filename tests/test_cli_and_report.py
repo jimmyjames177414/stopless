@@ -409,6 +409,7 @@ class TestReportContent:
         word["p_holm"] = 0.5
         rendered = render_terminal({**report, "elements": elements}, Palette(False))
         assert "not significant (p Holm, 0.05 or more): not 0.50." in rendered
+        assert "few items" not in rendered, "with few resamples the items are not the reason"
 
     def test_a_run_from_the_cache_does_not_credit_the_provider_with_zero_tokens(
         self, report: dict
