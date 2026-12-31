@@ -209,6 +209,10 @@ def build_signal_map(report: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _repeats(number: int) -> str:
+    return f"{number} repeat" + ("" if number == 1 else "s")
+
+
 def _fmt_delta(value: float, source: str) -> str:
     marker = "~" if source == "estimated" else ""
     return f"{marker}{value:+.0f}"
@@ -313,7 +317,7 @@ def render_terminal(report: dict[str, Any], palette: Palette | None = None) -> s
     lines.append(
         paint.dim(
             f"  model {report['model']['model']} · {report['n_items']} items · "
-            f"{report['repeats']} repeats · {report['model_calls']:,} model calls · "
+            f"{_repeats(report['repeats'])} · {report['model_calls']:,} model calls · "
             f"median observed MDE " + ("n/a" if mde is None else f"{mde:.1f}pp")
         )
     )
@@ -365,7 +369,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     )
     out.append(f"- **Scorer**: `{report['scorer']}`")
     out.append(
-        f"- **Design**: {report['n_items']} items × {report['repeats']} repeats, "
+        f"- **Design**: {report['n_items']} items × {_repeats(report['repeats'])}, "
         f"paired against a mandatory `noop` control; ablation mode "
         f"`{report['ablation']['mode']}`, scope `{report['ablation']['scope']}`"
     )

@@ -25,6 +25,7 @@ All notable changes to this project are documented here. The format follows
   reference stopword list". It can be an `anti-stopword` like any word on the list.
 - A run answered from the cache says "prompt tokens 0 (nothing was sent)" instead of naming
   the provider as the source of that zero.
+- "1 repeats" is "1 repeat".
 - Piped output on Windows no longer stops with "'charmap' codec can't encode character".
 
 ## [0.1.0] - 2026-09-02

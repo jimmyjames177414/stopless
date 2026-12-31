@@ -411,6 +411,11 @@ class TestReportContent:
         assert "not significant (p Holm, 0.05 or more): not 0.50." in rendered
         assert "few items" not in rendered, "with few resamples the items are not the reason"
 
+    def test_one_repeat_is_not_one_repeats(self, report: dict) -> None:
+        once = {**report, "repeats": 1}
+        assert " · 1 repeat · " in render_terminal(once, Palette(False))
+        assert " × 1 repeat, " in render_markdown(once)
+
     def test_a_run_from_the_cache_does_not_credit_the_provider_with_zero_tokens(
         self, report: dict
     ) -> None:
