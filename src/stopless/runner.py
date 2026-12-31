@@ -47,6 +47,7 @@ from stopless.corpus import Corpus
 from stopless.providers.base import Completion, Provider, ProviderError
 from stopless.scorers import Scorer
 from stopless.selectors.base import Element, NoopElement
+from stopless.selectors.lexclass import LexicalClassElement
 from stopless.stats import (
     DEFAULT_ALPHA,
     DEFAULT_POWER,
@@ -202,6 +203,16 @@ class RunResult:
 
 def _element_by_id(elements: list[Element]) -> dict[str, Element]:
     return {element.id: element for element in elements}
+
+
+def _on_reference_list(element: Element, listing: StopwordList | None) -> bool:
+    """A word counts if it is listed, a whole class only if every one of its members is."""
+    if listing is None:
+        return False
+    if isinstance(element, LexicalClassElement):
+        members = element.lexical_class
+        return not members.regex_specs and all(listing.covers(w) for w in members.word_terms)
+    return listing.covers(element.selector_value)
 
 
 def _ablate_for(element: Element, text: str, config: RunConfig) -> AblationResult:
@@ -427,9 +438,7 @@ def run(config: RunConfig) -> RunResult:
             occurrence_spans=occurrence_spans,
             token_delta=mean(token_deltas),
             token_delta_source="estimated",
-            on_reference_list=bool(
-                config.stopword_list and config.stopword_list.covers(element.selector_value)
-            ),
+            on_reference_list=_on_reference_list(element, config.stopword_list),
         )
 
         if not affected_ids:

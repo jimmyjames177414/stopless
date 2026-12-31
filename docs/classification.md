@@ -109,6 +109,9 @@ The list's name and size are printed in the terminal map, in `report.md` and in
 always says which list produced its anti-stopwords, because without that the band is not
 interpretable.
 
+A whole class (`--class-aggregate`, or `class:<name>`) counts as on the list only when every one
+of its members is.
+
 Being on the list never *creates* an effect: a stopword whose removal costs nothing is
 `safe-to-remove`, not an anti-stopword.
 

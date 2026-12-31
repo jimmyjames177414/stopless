@@ -336,7 +336,7 @@ def render_terminal(report: dict[str, Any], palette: Palette | None = None) -> s
             paint.dim(
                 f"  anti-stopword band = must-keep ∩ {reference['name']} "
                 f"({reference['size']} words) · prompt tokens {tokens['prompt']:,} "
-                f"({tokens['source']})"
+                f"({tokens['source'] if report['model_calls'] else 'nothing was sent'})"
             )
         )
     if report["provenance"]:

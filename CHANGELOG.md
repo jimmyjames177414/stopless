@@ -21,6 +21,10 @@ All notable changes to this project are documented here. The format follows
   said so. The bands themselves are unchanged.
 - **The observed MDE of an element whose items all gave the same difference is `n/a`**, not
   0.0pp, and such elements no longer pull down the median MDE.
+- A word class whose every word is on the reference list no longer stands under "not on the
+  reference stopword list". It can be an `anti-stopword` like any word on the list.
+- A run answered from the cache says "prompt tokens 0 (nothing was sent)" instead of naming
+  the provider as the source of that zero.
 
 ## [0.1.0] - 2026-09-02
 

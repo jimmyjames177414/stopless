@@ -397,6 +397,13 @@ class TestReportContent:
         rendered = render_terminal({**report, "elements": elements}, Palette(False))
         assert "not significant (p Holm, 0.05 or more): not 0.50." in rendered
 
+    def test_a_run_from_the_cache_does_not_credit_the_provider_with_zero_tokens(
+        self, report: dict
+    ) -> None:
+        tokens = {"prompt": 0, "completion": 0, "source": "provider_usage"}
+        rendered = render_terminal({**report, "model_calls": 0, "tokens": tokens}, Palette(False))
+        assert "prompt tokens 0 (nothing was sent)" in rendered
+
     def test_terminal_output_states_the_provenance_of_a_replay(self, report: dict) -> None:
         assert "synthetic/mock provider" in render_terminal(report, Palette(False))
 
