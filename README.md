@@ -72,16 +72,17 @@ LOW INFORMATION  (small effect, bounded)
 
   not present in this corpus: an
 
-  model mock-negation-qa:v1 · 120 items · 5 repeats · 2,410 model calls · median observed MDE 5.7pp
+  model mock-negation-qa:v1 · 120 items · 5 repeats · 2,210 model calls · median observed MDE 5.7pp
   control accuracy 97.5% · scorer exact_match:v1 · ablation delete · scope affected · stochastic
   95% percentile bootstrap over items (10,000 resamples) · p-values sign-flip permutation, Holm across 10 element(s)
-  anti-stopword band = must-keep ∩ en_nltk (179 words) · prompt tokens 83,645 (estimated)
+  anti-stopword band = must-keep ∩ en_nltk (198 words) · prompt tokens 76,560 (estimated)
   replayed from cassette.json (recorded by examples/negation_qa/build_corpus.py (stopless 0.1.0); responses came from a synthetic/mock provider)
 ```
 
-The call count is a cold cache. Run it a second time and the last block reads `0 model
-calls`, because responses are cached under `~/.cache/stopless/`; the bands, effects and
-intervals are unchanged.
+The call count is that of an empty cache; with `--no-cache`, identical prompts are asked again
+and it is 2,410. Run it a second time and the last block reads `0 model calls`, because
+responses are cached under `~/.cache/stopless/`; the bands, effects and intervals are
+unchanged.
 
 Four things in that table are worth pointing at.
 
@@ -377,7 +378,7 @@ outside `src/`, so adding a class or a language never means reading Python. See
 ```bash
 git clone https://github.com/jimmyjames177414/stopless && cd stopless
 uv venv && uv pip install -e ".[dev]"
-uv run pytest -m "not live"     # 348 tests, no API key, no network
+uv run pytest -m "not live"     # 362 tests, no API key, no network
 uv run ruff check . && uv run ruff format --check .
 uv run mypy --strict src/
 ```
