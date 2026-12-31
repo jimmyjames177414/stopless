@@ -385,7 +385,7 @@ class TestReportContent:
     def test_terminal_output_names_the_reference_list(self, report: dict) -> None:
         rendered = render_terminal(report, Palette(False))
         assert "en_nltk" in rendered
-        assert "179 words" in rendered
+        assert "198 words" in rendered
 
     def test_terminal_output_states_the_provenance_of_a_replay(self, report: dict) -> None:
         assert "synthetic/mock provider" in render_terminal(report, Palette(False))

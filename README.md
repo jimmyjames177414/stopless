@@ -345,10 +345,9 @@ Statistical methodology follows Miller, [*Adding Error Bars to Evals*](https://a
   judged ablation measures the judge and the subject at the same time.
 - `anti-stopword` depends on which reference list you compare against, and different published
   lists disagree about `without`, `except` and `unless`.
-- **The bundled NLTK stopword list was transcribed by hand, not downloaded.**
-  [`data/reference_stopwords/README.md`](data/reference_stopwords/README.md) gives you a
-  one-line command to diff it against your own copy, and asks you to open an issue if it
-  differs.
+- **The bundled NLTK stopword list is a copy from one day.** NLTK has added words before.
+  [`data/reference_stopwords/README.md`](data/reference_stopwords/README.md) gives you the
+  commands to diff it against today's, and asks you to open an issue if it differs.
 - Structural selectors are regexes, not a parser. Sentence splitting knows about a dozen
   abbreviations and nothing more.
 - `stopless power`'s a priori MDE rests on an assumed within-item correlation (`rho`,

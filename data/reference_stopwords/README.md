@@ -5,27 +5,28 @@ list. That makes the contents of these files load-bearing: change the list, chan
 findings are called anti-stopwords. This directory therefore documents provenance rather
 than assuming it.
 
-## `en_nltk.txt` — 179 words
+## `en_nltk.txt`: 198 words
 
 **What it is.** The English stopword list distributed with NLTK
-(`nltk_data/corpora/stopwords/english`). NLTK is licensed Apache-2.0, the same licence as
-Stopless, so redistribution is straightforward.
+(`nltk_data/corpora/stopwords/english`), byte for byte. NLTK is licensed Apache-2.0, the same
+licence as Stopless, so redistribution is straightforward.
 
-**How it got here — read this.** It was **transcribed by hand, not downloaded.** The
-machine this repository was built on had no NLTK installed and no guaranteed network
-access, so the list was written out from knowledge and checked for length (179 entries).
-That is a weaker provenance than a checked-in fetch, and it is stated here rather than
-glossed over.
+**How it got here.** Taken from `packages/corpora/stopwords.zip` in
+[nltk/nltk_data](https://github.com/nltk/nltk_data) on 31 December 2026. Until then this
+file was a transcription from memory with 179 words. It lacked 19 contractions that NLTK's
+file has now: `he'd`, `he'll`, `he's`, `i'd`, `i'll`, `i'm`, `i've`, `it'd`, `it'll`, `she'd`,
+`she'll`, `they'd`, `they'll`, `they're`, `they've`, `we'd`, `we'll`, `we're` and `we've`.
+A `signal-map.json` says which of the two it used: `"size": 179` or `"size": 198`.
 
-**Verify it yourself in one command:**
+**Verify it yourself, in a clone:**
 
 ```bash
-python -c "import nltk; nltk.download('stopwords', quiet=True); from nltk.corpus import stopwords; print('\n'.join(sorted(stopwords.words('english'))))" \
-  | diff - <(sort data/reference_stopwords/en_nltk.txt) && echo "identical"
+curl -sLO https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/stopwords.zip
+unzip -p stopwords.zip stopwords/english | diff - data/reference_stopwords/en_nltk.txt && echo "identical"
 ```
 
-If that diff is not empty, **it is a bug** — please open an issue with the output. Do not
-quietly patch your local copy, because anyone reading a `signal-map.json` you publish will
+If that diff is not empty, NLTK has changed its list: please open an issue with the output. Do
+not quietly patch your local copy, because anyone reading a `signal-map.json` you publish will
 assume this file is what it says it is.
 
 ## Words this list does *not* contain

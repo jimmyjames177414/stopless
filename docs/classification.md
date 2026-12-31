@@ -90,7 +90,7 @@ Not a separate measurement. It is `must-keep` **intersected with a named referen
 list**, and that intersection is the whole thesis of the project written as code: *the words
 classical stopword lists throw away first are often the ones that matter most.*
 
-Which means it depends entirely on **which list**. The bundled `en_nltk` (179 words) contains
+Which means it depends entirely on **which list**. The bundled `en_nltk` (198 words) contains
 `not`, `no`, `nor`, `only`, `before`, `after`, `until` and `while`. It does **not** contain
 `without`, `unless`, `except`, `never`, `neither` or `cannot`, so those can only ever reach
 `must-keep`, however badly their removal hurts, from an identical measurement. Larger lists

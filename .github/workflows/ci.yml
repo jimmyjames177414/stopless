@@ -95,7 +95,7 @@ jobs:
           from stopless.selectors import available_classes
           from stopless.stopwords import load_stopword_list
           assert 'negation' in available_classes()
-          assert len(load_stopword_list()) == 179
+          assert len(load_stopword_list()) == 198
           print('bundled data OK')
           "
           /tmp/clean/bin/stopless power --items 100
