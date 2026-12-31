@@ -12,6 +12,10 @@
 
 </div>
 
+https://github.com/user-attachments/assets/fa2522cf-27cf-483d-8563-3b7ae184e225
+
+<p align="center"><sub>83 seconds: a note on the fridge loses its small words and the cat gets dinner. Then my own list of 2020 on trial, for real: 20 notes, Claude Haiku 5.5, 31 December 2026. 18 right as written, 8 with the list cut, 1 with a single small word cut. One small run, each version asked once, and the tool says so. The voices are computer-made.</sub></p>
+
 In 2020 I compiled one of the most-copied "complete English stopword lists" on GitHub: 11,017
 characters of words to throw away, posted as
 [a comment](https://gist.github.com/sebleier/554280?permalink_comment_id=3126707) on a stopwords
@@ -72,16 +76,17 @@ LOW INFORMATION  (small effect, bounded)
 
   not present in this corpus: an
 
-  model mock-negation-qa:v1 · 120 items · 5 repeats · 2,410 model calls · median observed MDE 5.7pp
+  model mock-negation-qa:v1 · 120 items · 5 repeats · 2,210 model calls · median observed MDE 5.7pp
   control accuracy 97.5% · scorer exact_match:v1 · ablation delete · scope affected · stochastic
   95% percentile bootstrap over items (10,000 resamples) · p-values sign-flip permutation, Holm across 10 element(s)
-  anti-stopword band = must-keep ∩ en_nltk (179 words) · prompt tokens 83,645 (estimated)
+  anti-stopword band = must-keep ∩ en_nltk (198 words) · prompt tokens 76,560 (estimated)
   replayed from cassette.json (recorded by examples/negation_qa/build_corpus.py (stopless 0.1.0); responses came from a synthetic/mock provider)
 ```
 
-The call count is a cold cache. Run it a second time and the last block reads `0 model
-calls`, because responses are cached under `~/.cache/stopless/`; the bands, effects and
-intervals are unchanged.
+The call count is that of an empty cache; with `--no-cache`, identical prompts are asked again
+and it is 2,410. Run it a second time and the last block reads `0 model calls`, because
+responses are cached under `~/.cache/stopless/`; the bands, effects and intervals are
+unchanged.
 
 Four things in that table are worth pointing at.
 
@@ -345,10 +350,9 @@ Statistical methodology follows Miller, [*Adding Error Bars to Evals*](https://a
   judged ablation measures the judge and the subject at the same time.
 - `anti-stopword` depends on which reference list you compare against, and different published
   lists disagree about `without`, `except` and `unless`.
-- **The bundled NLTK stopword list was transcribed by hand, not downloaded.**
-  [`data/reference_stopwords/README.md`](data/reference_stopwords/README.md) gives you a
-  one-line command to diff it against your own copy, and asks you to open an issue if it
-  differs.
+- **The bundled NLTK stopword list is a copy from one day.** NLTK has added words before.
+  [`data/reference_stopwords/README.md`](data/reference_stopwords/README.md) gives you the
+  commands to diff it against today's, and asks you to open an issue if it differs.
 - Structural selectors are regexes, not a parser. Sentence splitting knows about a dozen
   abbreviations and nothing more.
 - `stopless power`'s a priori MDE rests on an assumed within-item correlation (`rho`,
@@ -378,7 +382,7 @@ outside `src/`, so adding a class or a language never means reading Python. See
 ```bash
 git clone https://github.com/jimmyjames177414/stopless && cd stopless
 uv venv && uv pip install -e ".[dev]"
-uv run pytest -m "not live"     # 348 tests, no API key, no network
+uv run pytest -m "not live"     # 364 tests, no API key, no network
 uv run ruff check . && uv run ruff format --check .
 uv run mypy --strict src/
 ```

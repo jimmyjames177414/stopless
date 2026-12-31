@@ -198,9 +198,13 @@ def observed_mde(
 
     ``(z_{1-α/2} + z_{power}) · sd(differences) / √n``. Reported next to every null result,
     because "we measured no effect" and "we could not have seen one" look identical without it.
+
+    Infinite when every item gave the same difference: the formula would say zero there, and
+    a handful of identical answers cannot detect an arbitrarily small effect.
     """
     n = len(differences)
-    if n < 2:
+    # The tolerance is for the last bit of a float: 1.0 - 0.8 and 0.6 - 0.4 are one difference.
+    if n < 2 or max(differences) - min(differences) < 1e-9:
         return float("inf")
     spread = statistics.stdev(differences)
     return (z_score(1 - alpha / 2) + z_score(power)) * spread / math.sqrt(n)

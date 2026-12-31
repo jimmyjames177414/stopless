@@ -210,6 +210,10 @@ class TestMDE:
         expected = (z_score(0.975) + z_score(0.8)) * statistics.stdev(sample) / math.sqrt(100)
         assert observed_mde(sample) == pytest.approx(expected)
 
+    def test_identical_differences_do_not_mean_an_mde_of_zero(self) -> None:
+        assert observed_mde([-1.0] * 5) == math.inf
+        assert observed_mde([1.0 - 0.8, 0.6 - 0.4]) == math.inf
+
     def test_observed_mde_needs_two_observations(self) -> None:
         assert observed_mde([0.5]) == math.inf
 

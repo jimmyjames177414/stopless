@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -186,6 +187,14 @@ class RegexScorer:
         )
 
 
+def split_command(command: str, windows: bool = os.name == "nt") -> list[str]:
+    """Split a command as a shell does. On Windows a backslash belongs to a path, and escapes nothing."""
+    if not windows:
+        return shlex.split(command)
+    words = shlex.split(command, posix=False)
+    return [w[1:-1] if len(w) > 1 and w[0] == w[-1] and w[0] in "\"'" else w for w in words]
+
+
 @dataclass(frozen=True)
 class ScriptScorer:
     """Run an external command; exit code 0 passes, stdout may override the score.
@@ -204,7 +213,7 @@ class ScriptScorer:
         return f"script:v1({self.command})"
 
     def __call__(self, response: str, expected: str) -> ScoreResult:
-        argv = [*shlex.split(self.command), expected]
+        argv = [*split_command(self.command), expected]
         try:
             completed = subprocess.run(
                 argv,

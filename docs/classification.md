@@ -82,7 +82,15 @@ That is the true price of a ±1pp claim, and `stopless power` will tell you befo
 anything. A strong finding survives the widening untouched: twelve items all scoring −100pp
 become `[-100, -75]`, still comfortably `must-keep`.
 
-Rows decided this way are marked `†` in the terminal map and in `report.md`.
+Rows decided this way are marked `†` in the terminal map and in `report.md`. Their observed
+MDE reads `n/a`, because there is no spread to compute one from.
+
+## A band is not a significance test
+
+The band comes from the interval, and on a handful of items an interval can clear −3pp while
+the p-value, corrected for the number of elements, does not get below 0.05. Five items can
+never do better than a raw p of 0.0625, however bad the answers. The band stays, and the
+terminal map names every such element with its corrected p-value under the table.
 
 ## `anti-stopword`
 
@@ -90,7 +98,7 @@ Not a separate measurement. It is `must-keep` **intersected with a named referen
 list**, and that intersection is the whole thesis of the project written as code: *the words
 classical stopword lists throw away first are often the ones that matter most.*
 
-Which means it depends entirely on **which list**. The bundled `en_nltk` (179 words) contains
+Which means it depends entirely on **which list**. The bundled `en_nltk` (198 words) contains
 `not`, `no`, `nor`, `only`, `before`, `after`, `until` and `while`. It does **not** contain
 `without`, `unless`, `except`, `never`, `neither` or `cannot`, so those can only ever reach
 `must-keep`, however badly their removal hurts, from an identical measurement. Larger lists
@@ -100,6 +108,9 @@ The list's name and size are printed in the terminal map, in `report.md` and in
 `signal-map.json`, and `--stopword-list <name-or-path>` swaps it. A published Stopless result
 always says which list produced its anti-stopwords, because without that the band is not
 interpretable.
+
+A whole class (`--class-aggregate`, or `class:<name>`) counts as on the list only when every one
+of its members is.
 
 Being on the list never *creates* an effect: a stopword whose removal costs nothing is
 `safe-to-remove`, not an anti-stopword.

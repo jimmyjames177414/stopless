@@ -14,6 +14,7 @@ without them.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -147,7 +148,8 @@ def build_report(
             {
                 "name": stopword_list.name,
                 "size": len(stopword_list),
-                "source": str(stopword_list.source),
+                # The file name only: signal-map.json is meant to be committed.
+                "source": stopword_list.source.name,
             }
             if stopword_list
             else None
@@ -205,6 +207,10 @@ def build_signal_map(report: dict[str, Any]) -> dict[str, Any]:
         "caveats": report["caveats"],
         "warnings": report["warnings"],
     }
+
+
+def _repeats(number: int) -> str:
+    return f"{number} repeat" + ("" if number == 1 else "s")
 
 
 def _fmt_delta(value: float, source: str) -> str:
@@ -282,6 +288,23 @@ def render_terminal(report: dict[str, Any], palette: Palette | None = None) -> s
             )
         )
 
+    alpha = report["statistics"]["alpha"]
+    unproven = [
+        f"{_display_name(e)} {e['p_holm']:.2f}"
+        for e in measured
+        if e["band"] in ("anti-stopword", "must-keep", "removal-helps")
+        and e["p_holm"] is not None
+        and e["p_holm"] >= alpha
+    ]
+    if unproven:
+        lines.append("")
+        lines.append(
+            paint.yellow(
+                f"  not significant (p Holm, {alpha:g} or more): {', '.join(unproven)}. The band "
+                "comes from the interval alone; this p-value does not rule out chance."
+            )
+        )
+
     if skipped:
         names = ", ".join(sorted(_display_name(e) for e in skipped))
         lines.append("")
@@ -294,7 +317,7 @@ def render_terminal(report: dict[str, Any], palette: Palette | None = None) -> s
     lines.append(
         paint.dim(
             f"  model {report['model']['model']} · {report['n_items']} items · "
-            f"{report['repeats']} repeats · {report['model_calls']:,} model calls · "
+            f"{_repeats(report['repeats'])} · {report['model_calls']:,} model calls · "
             f"median observed MDE " + ("n/a" if mde is None else f"{mde:.1f}pp")
         )
     )
@@ -317,7 +340,7 @@ def render_terminal(report: dict[str, Any], palette: Palette | None = None) -> s
             paint.dim(
                 f"  anti-stopword band = must-keep ∩ {reference['name']} "
                 f"({reference['size']} words) · prompt tokens {tokens['prompt']:,} "
-                f"({tokens['source']})"
+                f"({tokens['source'] if report['model_calls'] else 'nothing was sent'})"
             )
         )
     if report["provenance"]:
@@ -346,7 +369,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     )
     out.append(f"- **Scorer**: `{report['scorer']}`")
     out.append(
-        f"- **Design**: {report['n_items']} items × {report['repeats']} repeats, "
+        f"- **Design**: {report['n_items']} items × {_repeats(report['repeats'])}, "
         f"paired against a mandatory `noop` control; ablation mode "
         f"`{report['ablation']['mode']}`, scope `{report['ablation']['scope']}`"
     )
@@ -442,6 +465,20 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def _without_home(text: str) -> str:
+    """``text`` with the user's home folder written as ``~``.
+
+    The last line of defence for what a user types into the run itself, such as a
+    ``--script-command`` with an absolute path: results are meant to be shared.
+    """
+    home = str(Path.home())
+    if home == Path.home().anchor:
+        return text
+    for spelling in {home, json.dumps(home)[1:-1], Path.home().as_posix()}:
+        text = re.sub(re.escape(spelling) + r"(?![\w.-])", "~", text)
+    return text
+
+
 def write_results(
     result: RunResult,
     out_dir: str | Path,
@@ -487,19 +524,20 @@ def write_results(
         "signal_map": directory / "signal-map.json",
     }
 
-    paths["manifest"].write_text(json.dumps(manifest.to_json(), indent=2) + "\n", encoding="utf-8")
-    paths["interventions"].write_text(
-        json.dumps([i.to_json() for i in result.interventions], indent=2) + "\n", encoding="utf-8"
-    )
-    with paths["trials"].open("w", encoding="utf-8") as stream:
-        for trial in result.trials:
-            stream.write(json.dumps(trial.to_json()) + "\n")
-    with paths["outcomes"].open("w", encoding="utf-8") as stream:
-        for outcome in result.outcomes:
-            stream.write(json.dumps(outcome.to_json()) + "\n")
-    paths["report_json"].write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    paths["report_md"].write_text(render_markdown(report), encoding="utf-8")
-    paths["signal_map"].write_text(json.dumps(signal_map, indent=2) + "\n", encoding="utf-8")
+    def lines(records: list[Any]) -> str:
+        return "".join(json.dumps(record.to_json()) + "\n" for record in records)
+
+    contents = {
+        "manifest": json.dumps(manifest.to_json(), indent=2) + "\n",
+        "interventions": json.dumps([i.to_json() for i in result.interventions], indent=2) + "\n",
+        "trials": lines(result.trials),
+        "outcomes": lines(result.outcomes),
+        "report_json": json.dumps(report, indent=2) + "\n",
+        "report_md": render_markdown(report),
+        "signal_map": json.dumps(signal_map, indent=2) + "\n",
+    }
+    for name, text in contents.items():
+        paths[name].write_text(_without_home(text), encoding="utf-8")
     return paths
 
 

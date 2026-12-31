@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -20,7 +21,13 @@ from stopless.runner import (
     run,
 )
 from stopless.scorers import build_scorer
-from stopless.selectors import LexicalElement, NoopElement, StructuralElement
+from stopless.selectors import (
+    LexicalClassElement,
+    LexicalElement,
+    NoopElement,
+    StructuralElement,
+    load_class,
+)
 from stopless.stopwords import load_stopword_list
 from stopless.types import ModelDescriptor
 
@@ -329,3 +336,46 @@ class TestErrors:
     def test_repeats_must_be_at_least_one(self, tiny_corpus, tmp_path) -> None:
         with pytest.raises(ValueError, match="repeats"):
             make_config(tiny_corpus, tmp_path, repeats=0)
+
+
+class TestIdenticalDifferences:
+    def test_an_element_that_breaks_every_item_has_no_mde(self, tmp_path: Path) -> None:
+        """All broken once printed MDE 0.0pp, as if the run could see anything at all."""
+
+        class BreaksWithoutNot(CountingProvider):
+            def complete(self, prompt: str, system: str | None, repeat_index: int) -> Completion:
+                return Completion(text="no" if " not " in prompt else "yes")
+
+        corpus = tmp_path / "all-negated.jsonl"
+        row = '{"id": "%d", "prompt": "It is not open. Open?", "expected": "no"}'
+        corpus.write_text("\n".join(row % n for n in range(5)), encoding="utf-8")
+        result = run(make_config(corpus, tmp_path, provider=BreaksWithoutNot()))
+        effect = result.elements[0].effect
+        assert effect is not None
+        assert effect.point_pp == -100.0
+        assert effect.mde_pp is None
+
+
+class TestReferenceList:
+    @pytest.mark.parametrize(
+        ("words", "patterns", "listed"),
+        [
+            (("not", "no"), "", True),
+            (("not", "without"), "", False),
+            (("not",), "patterns: [{label: x, regex: x}]", False),
+        ],
+    )
+    def test_a_class_is_on_the_list_when_all_its_members_are(
+        self,
+        words: tuple[str, ...],
+        patterns: str,
+        listed: bool,
+        tiny_corpus: Path,
+        tmp_path: Path,
+    ) -> None:
+        """The class *name* was looked up, so a class of stopwords counted as not on the list."""
+        lines = ["name: mine", "description: d", f"words: {json.dumps(words)}", patterns]
+        (tmp_path / "mine.yaml").write_text("\n".join(lines), encoding="utf-8")
+        element = LexicalClassElement(load_class("mine", tmp_path))
+        result = run(make_config(tiny_corpus, tmp_path, elements=[element]))
+        assert result.elements[0].on_reference_list is listed

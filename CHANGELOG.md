@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Results no longer hold the path of your home folder.** `signal-map.json`, `report.json`
+  and `report.md` wrote the full path of the stopword list, also of the bundled one, and
+  `manifest.json` the full path of a corpus given by absolute path. They now hold the file
+  name, or the path below the folder you ran in. A home folder inside a `--script-command`
+  is written as `~`. So is one in a model's answer in `trials.jsonl` and `outcomes.jsonl`: there
+  the file differs from what the model said in that one place. **Look through the result files
+  you already committed:** `signal-map.json`, `report.json`, `report.md` and `manifest.json`.
+- **The bundled NLTK list is NLTK's own list now: 198 words, not 179.** The 19 that were
+  missing are contractions such as `i'm` and `they've`. An element that is one of them can now
+  be an `anti-stopword`; no other finding changes.
+- **The terminal map names the findings that are not significant.** A word could stand under
+  ANTI-STOPWORDS on five notes while its corrected p-value was 0.50, and only `report.md`
+  said so. The bands themselves are unchanged.
+- **The observed MDE of an element whose items all gave the same difference is `n/a`**, not
+  0.0pp, and such elements no longer pull down the median MDE.
+- A word class whose every word is on the reference list no longer stands under "not on the
+  reference stopword list". It can be an `anti-stopword` like any word on the list.
+- A run answered from the cache says "prompt tokens 0 (nothing was sent)" instead of naming
+  the provider as the source of that zero.
+- "1 repeats" is "1 repeat".
+- On Windows a `--script-command` with a path in it, such as `C:\tools\python.exe`, runs. Its
+  backslashes were taken away, and the command was not found.
+- Piped output on Windows no longer stops with "'charmap' codec can't encode character".
+
 ## [0.1.0] - 2026-09-02
 
 First release. Pre-1.0: the CLI surface and the `signal-map.json` shape may change.

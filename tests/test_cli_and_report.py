@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -62,6 +65,17 @@ class TestPowerCommand:
         output = capsys.readouterr().out
         assert "minimum detectable effect" in output
         assert "3.54pp" in output, "hand-computed in tests/test_stats.py"
+
+    def test_a_windows_pipe_does_not_stop_the_output(self) -> None:
+        """cp1252 has no arrow; the command once printed an error instead of the table."""
+        done = subprocess.run(
+            [sys.executable, "-m", "stopless", "power", "--items", "200", "--repeats", "5"],
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            capture_output=True,
+            check=False,
+        )
+        assert done.returncode == 0, done.stderr
+        assert b"3.54pp" in done.stdout
 
     def test_states_its_assumptions(self, capsys: pytest.CaptureFixture[str]) -> None:
         run_cli(["power", "--items", "100"])
@@ -384,7 +398,30 @@ class TestReportContent:
     def test_terminal_output_names_the_reference_list(self, report: dict) -> None:
         rendered = render_terminal(report, Palette(False))
         assert "en_nltk" in rendered
-        assert "179 words" in rendered
+        assert "198 words" in rendered
+
+    def test_terminal_output_names_a_finding_that_is_not_significant(self, report: dict) -> None:
+        """Five notes can put a word under ANTI-STOPWORDS with a corrected p of 0.50."""
+        assert "not significant" not in render_terminal(report, Palette(False))
+        elements = [dict(e) for e in report["elements"]]
+        word = next(e for e in elements if e["element"] == "lexical:not")
+        assert word["band"] == "anti-stopword"
+        word["p_holm"] = 0.5
+        rendered = render_terminal({**report, "elements": elements}, Palette(False))
+        assert "not significant (p Holm, 0.05 or more): not 0.50." in rendered
+        assert "few items" not in rendered, "with few resamples the items are not the reason"
+
+    def test_one_repeat_is_not_one_repeats(self, report: dict) -> None:
+        once = {**report, "repeats": 1}
+        assert " · 1 repeat · " in render_terminal(once, Palette(False))
+        assert " × 1 repeat, " in render_markdown(once)
+
+    def test_a_run_from_the_cache_does_not_credit_the_provider_with_zero_tokens(
+        self, report: dict
+    ) -> None:
+        tokens = {"prompt": 0, "completion": 0, "source": "provider_usage"}
+        rendered = render_terminal({**report, "model_calls": 0, "tokens": tokens}, Palette(False))
+        assert "prompt tokens 0 (nothing was sent)" in rendered
 
     def test_terminal_output_states_the_provenance_of_a_replay(self, report: dict) -> None:
         assert "synthetic/mock provider" in render_terminal(report, Palette(False))
@@ -419,3 +456,48 @@ class TestColourDetection:
                 return False
 
         assert not colour_enabled(stream=NotATty())
+
+
+class TestResultsAreSafeToShare:
+    def test_no_result_file_holds_the_home_folder(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """signal-map.json is meant to be committed; the home folder names the account."""
+        home = tmp_path / "home" / "somebody"
+        project, elsewhere = home / "project", home / "elsewhere"
+        project.mkdir(parents=True)
+        elsewhere.mkdir()
+        monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("USERPROFILE", str(home))
+        monkeypatch.chdir(project)
+        row = (
+            '{"id": "%d", "prompt": "Context: It is not open.\\nQuestion: open?", "expected": "no"}'
+        )
+        corpus = elsewhere / "prompts.jsonl"
+        corpus.write_text("\n".join(row % n for n in range(3)), encoding="utf-8")
+        words = elsewhere / "words.txt"
+        words.write_text("not\n", encoding="utf-8")
+        script = elsewhere / "score.py"
+        script.write_text("print(1, __file__)", encoding="utf-8")
+        # as_posix: shlex would eat the backslashes of a Windows path.
+        command = f"{Path(sys.executable).as_posix()} {script.as_posix()}"
+        out = project / "results"
+        argv = ["analyze", str(corpus), "--provider", "mock", "--words", "not", "--quiet"]
+        argv += ["--stopword-list", str(words), "--scorer", "script", "--script-command", command]
+        assert run_cli([*argv, "--no-cache", "--resamples", "50", "--out", str(out)]) == 0
+
+        written = {p.name: p.read_text(encoding="utf-8") for p in out.iterdir()}
+        assert len(written) == 7
+        assert [name for name, text in written.items() if "somebody" in text] == []
+        signal_map = json.loads(written["signal-map.json"])
+        assert signal_map["reference_stopword_list"]["source"] == "words.txt"
+        assert json.loads(written["manifest.json"])["dataset"]["source"] == "prompts.jsonl"
+
+    def test_a_corpus_below_the_working_folder_keeps_its_relative_path(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "data").mkdir()
+        corpus = tmp_path / "data" / "prompts.jsonl"
+        corpus.write_text('{"id": "1", "prompt": "Open?", "expected": "no"}', encoding="utf-8")
+        assert load_corpus(corpus).to_dataset_record()["source"] == "data/prompts.jsonl"

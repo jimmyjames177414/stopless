@@ -173,9 +173,10 @@ class TestCache:
 
 class TestStopwordList:
     def test_the_bundled_list_loads_and_is_the_documented_size(self) -> None:
-        """179 entries. data/reference_stopwords/README.md explains the provenance."""
+        """198 entries. data/reference_stopwords/README.md explains the provenance."""
         listing = load_stopword_list(DEFAULT_LIST)
-        assert len(listing) == 179
+        assert len(listing) == 198
+        assert listing.covers("i'm")
         assert listing.name == "en_nltk"
 
     def test_thesis_words_that_are_on_the_list(self) -> None:
