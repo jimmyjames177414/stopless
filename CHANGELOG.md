@@ -12,7 +12,9 @@ All notable changes to this project are documented here. The format follows
   and `report.md` wrote the full path of the stopword list, also of the bundled one, and
   `manifest.json` the full path of a corpus given by absolute path. They now hold the file
   name, or the path below the folder you ran in. A home folder inside a `--script-command`
-  is written as `~`. **Look through the `signal-map.json` files you already committed.**
+  is written as `~`. So is one in a model's answer in `trials.jsonl` and `outcomes.jsonl`: there
+  the file differs from what the model said in that one place. **Look through the result files
+  you already committed:** `signal-map.json`, `report.json`, `report.md` and `manifest.json`.
 - **The bundled NLTK list is NLTK's own list now: 198 words, not 179.** The 19 that were
   missing are contractions such as `i'm` and `they've`. An element that is one of them can now
   be an `anti-stopword`; no other finding changes.
