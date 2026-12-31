@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -63,6 +65,17 @@ class TestPowerCommand:
         output = capsys.readouterr().out
         assert "minimum detectable effect" in output
         assert "3.54pp" in output, "hand-computed in tests/test_stats.py"
+
+    def test_a_windows_pipe_does_not_stop_the_output(self) -> None:
+        """cp1252 has no arrow; the command once printed an error instead of the table."""
+        done = subprocess.run(
+            [sys.executable, "-m", "stopless", "power", "--items", "200", "--repeats", "5"],
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            capture_output=True,
+            check=False,
+        )
+        assert done.returncode == 0, done.stderr
+        assert b"3.54pp" in done.stdout
 
     def test_states_its_assumptions(self, capsys: pytest.CaptureFixture[str]) -> None:
         run_cli(["power", "--items", "100"])

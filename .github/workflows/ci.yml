@@ -33,6 +33,10 @@ jobs:
             python-version: "3.12"
           - os: windows-latest
             python-version: "3.12"
+    env:
+      # Without this, `uv run` follows .python-version (3.10) and replaces the environment
+      # that `uv sync` made for the matrix version, dev tools and all.
+      UV_PYTHON: ${{ matrix.python-version }}
 
     steps:
       - uses: actions/checkout@v4

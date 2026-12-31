@@ -15,6 +15,7 @@ CLI framework to parse fifteen flags.
 from __future__ import annotations
 
 import argparse
+import io
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -519,7 +520,18 @@ def _cmd_power(args: argparse.Namespace, palette: Palette) -> int:
     return 0
 
 
+def _never_fail_on_a_symbol() -> None:
+    """Print ``?`` for a character the output cannot hold, instead of losing the report.
+
+    Piped output on Windows is cp1252, which has no Δ and no ∩.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="replace")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    _never_fail_on_a_symbol()
     parser = build_parser()
     args = parser.parse_args(argv)
     if not getattr(args, "command", None):

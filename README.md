@@ -378,7 +378,7 @@ outside `src/`, so adding a class or a language never means reading Python. See
 ```bash
 git clone https://github.com/jimmyjames177414/stopless && cd stopless
 uv venv && uv pip install -e ".[dev]"
-uv run pytest -m "not live"     # 362 tests, no API key, no network
+uv run pytest -m "not live"     # 363 tests, no API key, no network
 uv run ruff check . && uv run ruff format --check .
 uv run mypy --strict src/
 ```
