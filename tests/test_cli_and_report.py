@@ -387,6 +387,16 @@ class TestReportContent:
         assert "en_nltk" in rendered
         assert "198 words" in rendered
 
+    def test_terminal_output_names_a_finding_that_is_not_significant(self, report: dict) -> None:
+        """Five notes can put a word under ANTI-STOPWORDS with a corrected p of 0.50."""
+        assert "not significant" not in render_terminal(report, Palette(False))
+        elements = [dict(e) for e in report["elements"]]
+        word = next(e for e in elements if e["element"] == "lexical:not")
+        assert word["band"] == "anti-stopword"
+        word["p_holm"] = 0.5
+        rendered = render_terminal({**report, "elements": elements}, Palette(False))
+        assert "not significant (p Holm, 0.05 or more): not 0.50." in rendered
+
     def test_terminal_output_states_the_provenance_of_a_replay(self, report: dict) -> None:
         assert "synthetic/mock provider" in render_terminal(report, Palette(False))
 

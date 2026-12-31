@@ -23,6 +23,7 @@ contribute a paired difference of exactly zero by construction — which is anot
 
 from __future__ import annotations
 
+import math
 import sys
 import time
 from collections import defaultdict
@@ -446,6 +447,7 @@ def run(config: RunConfig) -> RunResult:
             continue
 
         point = mean(differences) * 100.0
+        mde = observed_mde(differences, config.alpha, config.power)
         low, high = bootstrap_ci(differences, config.resamples, config.alpha, config.seed)
         estimate = EffectEstimate(
             point_pp=point,
@@ -454,7 +456,7 @@ def run(config: RunConfig) -> RunResult:
             n_items=len(differences),
             repeats=config.repeats,
             p_value=permutation_p_value(differences, config.resamples, config.seed),
-            mde_pp=observed_mde(differences, config.alpha, config.power) * 100.0,
+            mde_pp=mde * 100.0 if math.isfinite(mde) else None,
         )
         base.effect = estimate
         base.control_score = mean([control[i] for i in scope_ids if i in control])

@@ -82,7 +82,15 @@ That is the true price of a ±1pp claim, and `stopless power` will tell you befo
 anything. A strong finding survives the widening untouched: twelve items all scoring −100pp
 become `[-100, -75]`, still comfortably `must-keep`.
 
-Rows decided this way are marked `†` in the terminal map and in `report.md`.
+Rows decided this way are marked `†` in the terminal map and in `report.md`. Their observed
+MDE reads `n/a`, because there is no spread to compute one from.
+
+## A band is not a significance test
+
+The band comes from the interval, and on a handful of items an interval can clear −3pp while
+the p-value, corrected for the number of elements, does not get below 0.05. Five items can
+never do better than a raw p of 0.0625, however bad the answers. The band stays, and the
+terminal map names every such element with its corrected p-value under the table.
 
 ## `anti-stopword`
 

@@ -329,3 +329,21 @@ class TestErrors:
     def test_repeats_must_be_at_least_one(self, tiny_corpus, tmp_path) -> None:
         with pytest.raises(ValueError, match="repeats"):
             make_config(tiny_corpus, tmp_path, repeats=0)
+
+
+class TestIdenticalDifferences:
+    def test_an_element_that_breaks_every_item_has_no_mde(self, tmp_path: Path) -> None:
+        """All broken once printed MDE 0.0pp, as if the run could see anything at all."""
+
+        class BreaksWithoutNot(CountingProvider):
+            def complete(self, prompt: str, system: str | None, repeat_index: int) -> Completion:
+                return Completion(text="no" if " not " in prompt else "yes")
+
+        corpus = tmp_path / "all-negated.jsonl"
+        row = '{"id": "%d", "prompt": "It is not open. Open?", "expected": "no"}'
+        corpus.write_text("\n".join(row % n for n in range(5)), encoding="utf-8")
+        result = run(make_config(corpus, tmp_path, provider=BreaksWithoutNot()))
+        effect = result.elements[0].effect
+        assert effect is not None
+        assert effect.point_pp == -100.0
+        assert effect.mde_pp is None

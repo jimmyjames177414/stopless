@@ -16,6 +16,11 @@ All notable changes to this project are documented here. The format follows
 - **The bundled NLTK list is NLTK's own list now: 198 words, not 179.** The 19 that were
   missing are contractions such as `i'm` and `they've`. An element that is one of them can now
   be an `anti-stopword`; no other finding changes.
+- **The terminal map names the findings that are not significant.** A word could stand under
+  ANTI-STOPWORDS on five notes while its corrected p-value was 0.50, and only `report.md`
+  said so. The bands themselves are unchanged.
+- **The observed MDE of an element whose items all gave the same difference is `n/a`**, not
+  0.0pp, and such elements no longer pull down the median MDE.
 
 ## [0.1.0] - 2026-09-02
 

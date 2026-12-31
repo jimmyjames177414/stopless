@@ -284,6 +284,23 @@ def render_terminal(report: dict[str, Any], palette: Palette | None = None) -> s
             )
         )
 
+    alpha = report["statistics"]["alpha"]
+    unproven = [
+        f"{_display_name(e)} {e['p_holm']:.2f}"
+        for e in measured
+        if e["band"] in ("anti-stopword", "must-keep", "removal-helps")
+        and e["p_holm"] is not None
+        and e["p_holm"] >= alpha
+    ]
+    if unproven:
+        lines.append("")
+        lines.append(
+            paint.yellow(
+                f"  not significant (p Holm, {alpha:g} or more): {', '.join(unproven)}. The band "
+                "comes from the interval alone; on so few items chance is not ruled out."
+            )
+        )
+
     if skipped:
         names = ", ".join(sorted(_display_name(e) for e in skipped))
         lines.append("")
