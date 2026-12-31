@@ -66,8 +66,19 @@ class Corpus:
             "name": self.path.name,
             "sha256": self.sha256,
             "n_items": len(self.items),
-            "source": str(self.path),
+            "source": self._shareable_source(),
         }
+
+    def _shareable_source(self) -> str:
+        """The path below the working directory, else the bare file name.
+
+        Results are meant to be committed, and an absolute path publishes the name of the
+        account that made them. The sha256 is what identifies the corpus.
+        """
+        try:
+            return self.path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+        except ValueError:
+            return self.path.name
 
 
 def load_corpus(path: str | Path) -> Corpus:

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Results no longer hold the path of your home folder.** `signal-map.json`, `report.json`
+  and `report.md` wrote the full path of the stopword list, also of the bundled one, and
+  `manifest.json` the full path of a corpus given by absolute path. They now hold the file
+  name, or the path below the folder you ran in. A home folder inside a `--script-command`
+  is written as `~`. **Look through the `signal-map.json` files you already committed.**
+
 ## [0.1.0] - 2026-09-02
 
 First release. Pre-1.0: the CLI surface and the `signal-map.json` shape may change.

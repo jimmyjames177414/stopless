@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -419,3 +420,48 @@ class TestColourDetection:
                 return False
 
         assert not colour_enabled(stream=NotATty())
+
+
+class TestResultsAreSafeToShare:
+    def test_no_result_file_holds_the_home_folder(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """signal-map.json is meant to be committed; the home folder names the account."""
+        home = tmp_path / "home" / "somebody"
+        project, elsewhere = home / "project", home / "elsewhere"
+        project.mkdir(parents=True)
+        elsewhere.mkdir()
+        monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("USERPROFILE", str(home))
+        monkeypatch.chdir(project)
+        row = (
+            '{"id": "%d", "prompt": "Context: It is not open.\\nQuestion: open?", "expected": "no"}'
+        )
+        corpus = elsewhere / "prompts.jsonl"
+        corpus.write_text("\n".join(row % n for n in range(3)), encoding="utf-8")
+        words = elsewhere / "words.txt"
+        words.write_text("not\n", encoding="utf-8")
+        script = elsewhere / "score.py"
+        script.write_text("print(1, __file__)", encoding="utf-8")
+        # as_posix: shlex would eat the backslashes of a Windows path.
+        command = f"{Path(sys.executable).as_posix()} {script.as_posix()}"
+        out = project / "results"
+        argv = ["analyze", str(corpus), "--provider", "mock", "--words", "not", "--quiet"]
+        argv += ["--stopword-list", str(words), "--scorer", "script", "--script-command", command]
+        assert run_cli([*argv, "--no-cache", "--resamples", "50", "--out", str(out)]) == 0
+
+        written = {p.name: p.read_text(encoding="utf-8") for p in out.iterdir()}
+        assert len(written) == 7
+        assert [name for name, text in written.items() if "somebody" in text] == []
+        signal_map = json.loads(written["signal-map.json"])
+        assert signal_map["reference_stopword_list"]["source"] == "words.txt"
+        assert json.loads(written["manifest.json"])["dataset"]["source"] == "prompts.jsonl"
+
+    def test_a_corpus_below_the_working_folder_keeps_its_relative_path(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "data").mkdir()
+        corpus = tmp_path / "data" / "prompts.jsonl"
+        corpus.write_text('{"id": "1", "prompt": "Open?", "expected": "no"}', encoding="utf-8")
+        assert load_corpus(corpus).to_dataset_record()["source"] == "data/prompts.jsonl"

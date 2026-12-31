@@ -14,6 +14,7 @@ without them.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -147,7 +148,8 @@ def build_report(
             {
                 "name": stopword_list.name,
                 "size": len(stopword_list),
-                "source": str(stopword_list.source),
+                # The file name only: signal-map.json is meant to be committed.
+                "source": stopword_list.source.name,
             }
             if stopword_list
             else None
@@ -442,6 +444,20 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def _without_home(text: str) -> str:
+    """``text`` with the user's home folder written as ``~``.
+
+    The last line of defence for what a user types into the run itself, such as a
+    ``--script-command`` with an absolute path: results are meant to be shared.
+    """
+    home = str(Path.home())
+    if home == Path.home().anchor:
+        return text
+    for spelling in {home, json.dumps(home)[1:-1], Path.home().as_posix()}:
+        text = re.sub(re.escape(spelling) + r"(?![\w.-])", "~", text)
+    return text
+
+
 def write_results(
     result: RunResult,
     out_dir: str | Path,
@@ -487,19 +503,20 @@ def write_results(
         "signal_map": directory / "signal-map.json",
     }
 
-    paths["manifest"].write_text(json.dumps(manifest.to_json(), indent=2) + "\n", encoding="utf-8")
-    paths["interventions"].write_text(
-        json.dumps([i.to_json() for i in result.interventions], indent=2) + "\n", encoding="utf-8"
-    )
-    with paths["trials"].open("w", encoding="utf-8") as stream:
-        for trial in result.trials:
-            stream.write(json.dumps(trial.to_json()) + "\n")
-    with paths["outcomes"].open("w", encoding="utf-8") as stream:
-        for outcome in result.outcomes:
-            stream.write(json.dumps(outcome.to_json()) + "\n")
-    paths["report_json"].write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    paths["report_md"].write_text(render_markdown(report), encoding="utf-8")
-    paths["signal_map"].write_text(json.dumps(signal_map, indent=2) + "\n", encoding="utf-8")
+    def lines(records: list[Any]) -> str:
+        return "".join(json.dumps(record.to_json()) + "\n" for record in records)
+
+    contents = {
+        "manifest": json.dumps(manifest.to_json(), indent=2) + "\n",
+        "interventions": json.dumps([i.to_json() for i in result.interventions], indent=2) + "\n",
+        "trials": lines(result.trials),
+        "outcomes": lines(result.outcomes),
+        "report_json": json.dumps(report, indent=2) + "\n",
+        "report_md": render_markdown(report),
+        "signal_map": json.dumps(signal_map, indent=2) + "\n",
+    }
+    for name, text in contents.items():
+        paths[name].write_text(_without_home(text), encoding="utf-8")
     return paths
 
 

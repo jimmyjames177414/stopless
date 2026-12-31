@@ -49,8 +49,9 @@ the reason `anti-stopword` is defined relative to a *named* list. Larger lists â
 stopless analyze prompts.jsonl --stopword-list ./my_list.txt ...
 ```
 
-One lowercase word per line; `#` starts a comment; blank lines ignored. The path is
-recorded in `signal-map.json` so a published result always says which list produced it.
+One lowercase word per line; `#` starts a comment; blank lines ignored. The list's
+name, size and file name are recorded in `signal-map.json`, so a published result always says
+which list produced it. The folder is left out: it would publish your account name.
 
 ## Adding a list here
 
