@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from stopless.scorers import ScorerError, available_scorers, build_scorer
+from stopless.scorers import ScorerError, available_scorers, build_scorer, split_command
 
 
 class TestExactMatch:
@@ -106,6 +106,11 @@ class TestRegex:
     def test_an_invalid_pattern_is_a_configuration_error(self) -> None:
         with pytest.raises(ScorerError, match="not a valid regex"):
             build_scorer("regex")("anything", "([unclosed")
+
+
+def test_a_windows_path_in_a_script_command_keeps_its_backslashes() -> None:
+    command = r"""C:\tools\python.exe -c 'print("ok")'"""
+    assert split_command(command, windows=True) == [r"C:\tools\python.exe", "-c", 'print("ok")']
 
 
 class TestScriptScorer:

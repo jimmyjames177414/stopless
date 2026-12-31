@@ -28,6 +28,8 @@ All notable changes to this project are documented here. The format follows
 - A run answered from the cache says "prompt tokens 0 (nothing was sent)" instead of naming
   the provider as the source of that zero.
 - "1 repeats" is "1 repeat".
+- On Windows a `--script-command` with a path in it, such as `C:\tools\python.exe`, runs. Its
+  backslashes were taken away, and the command was not found.
 - Piped output on Windows no longer stops with "'charmap' codec can't encode character".
 
 ## [0.1.0] - 2026-09-02
